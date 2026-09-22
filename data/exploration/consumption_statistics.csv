@@ -1,0 +1,14 @@
+metric,value
+Total Observations,17544
+Date Range Start,2016-01-01 00:00:00
+Date Range End,2017-12-31 23:00:00
+Missing Readings,0
+Zero Readings,0
+Negative Readings,0
+Minimum (kWh),320.362
+Maximum (kWh),2261.611
+Mean (kWh),1079.298
+Median (kWh),885.447
+Standard Deviation (kWh),401.182
+25th Percentile (kWh),778.153
+75th Percentile (kWh),1337.634

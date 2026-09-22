@@ -1,0 +1,9 @@
+{
+    "start_timestamp": "2016-01-01 00:00:00",
+    "end_timestamp": "2017-12-31 23:00:00",
+    "total_observations": 17544,
+    "total_columns": 1579,
+    "total_building_meters": 1578,
+    "duplicate_timestamps": 0,
+    "is_hourly_frequency": true
+}
