@@ -1,0 +1,65 @@
+{
+    "building_metadata": {
+        "site_id": "Hog",
+        "primaryspaceusage": "Office",
+        "sub_primaryspaceusage": "Office",
+        "sqm": 23175.3,
+        "sqft": 249457.0,
+        "timezone": "US/Central"
+    },
+    "original_record_count": 17544,
+    "time_coverage": {
+        "start_timestamp": "2016-01-01 00:00:00",
+        "end_timestamp": "2017-12-31 23:00:00",
+        "total_intervals": 17543,
+        "regular_hourly_intervals": 17543,
+        "is_strictly_hourly": true
+    },
+    "duplicates": {
+        "records_before_deduplication": 17544,
+        "duplicate_timestamps_found": 0,
+        "duplicate_exact_rows_found": 0,
+        "records_removed": 0,
+        "records_after_deduplication": 17544
+    },
+    "missing_values": {
+        "missing_count_initial": 0,
+        "missing_percentage_initial": 0.0,
+        "remediation_strategy": "None required (dataset 100% complete)",
+        "remediated_count": 0,
+        "remaining_missing": 0
+    },
+    "energy_validation": {
+        "negative_readings_detected": 0,
+        "zero_readings_count": 0,
+        "zero_readings_pct": 0.0,
+        "min_kwh": 86.461,
+        "max_kwh": 2522.584,
+        "mean_kwh": 654.091,
+        "median_kwh": 439.707,
+        "std_kwh": 482.467,
+        "q1_kwh": 330.351,
+        "q3_kwh": 860.301,
+        "iqr_kwh": 529.95,
+        "upper_fence_15_kwh": 1655.226,
+        "upper_fence_30_kwh": 2450.15,
+        "mild_outliers_count_15": 996,
+        "extreme_outliers_count_30": 23,
+        "outlier_decision": "Preserved legitimate summer afternoon peak cooling demand"
+    },
+    "cleaned_record_count": 17544,
+    "final_columns": [
+        "timestamp",
+        "building_id",
+        "meter_id",
+        "consumption_kwh",
+        "year",
+        "month",
+        "day",
+        "hour",
+        "day_of_week",
+        "day_name",
+        "is_weekend",
+        "quarter"
+    ]
+}
