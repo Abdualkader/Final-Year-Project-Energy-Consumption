@@ -1,0 +1,17 @@
+{
+    "building_id": "Hog_office_Betsy",
+    "meter_id": "electricity",
+    "total_monthly_records": 24,
+    "date_range_start": "2016-01-01",
+    "date_range_end": "2017-12-01",
+    "total_hours_aggregated": 17544,
+    "duplicate_months": 0,
+    "consumption_stats": {
+        "min_monthly_kwh": 202201.646,
+        "max_monthly_kwh": 1002230.315,
+        "mean_monthly_kwh": 478140.219,
+        "median_monthly_kwh": 343262.017,
+        "std_monthly_kwh": 272307.558,
+        "total_two_year_kwh": 11475365.262
+    }
+}
