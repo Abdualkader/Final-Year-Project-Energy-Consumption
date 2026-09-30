@@ -68,6 +68,13 @@ Get-Content database/seeds/seed_data.sql | & "C:\xampp\mysql\bin\mysql.exe" -u r
 
 ```
 Final Year Project/
+├── backend/
+│   ├── config/               # App configuration & PDO connection manager
+│   ├── models/               # Domain models (User, EnergyData, Prediction)
+│   ├── services/             # Business services (UserService, EnergyDataService, PredictionService)
+│   ├── middleware/           # Auth and role verification middleware
+│   ├── utils/                # Validation engine & Response formatter
+│   └── api/                  # REST-style JSON endpoints (energy, users, predictions)
 ├── data/
 │   ├── raw/                  # Raw BDG2 dataset files (electricity.csv, metadata.csv)
 │   ├── processed/            # Cleaned hourly & aggregated monthly CSV datasets
@@ -81,14 +88,17 @@ Final Year Project/
 │   ├── week-01/              # Week 1: Dataset exploration & candidate selection
 │   ├── week-02/              # Week 2: Cleaning & preprocessing reports
 │   ├── week-03/              # Week 3: Monthly aggregation & EDA reports
-│   └── week-04/              # Week 4: Database implementation & environment setup
+│   ├── week-04/              # Week 4: Database implementation & environment setup
+│   └── week-05/              # Week 5: Backend foundation & API documentation
 ├── ml/
 │   └── preprocessing/        # Data cleaning and aggregation pipelines (Python)
 ├── tests/                    # Automated test suites (Pytest + PHP PDO)
-│   ├── test_preprocessing.py # Preprocessing validation tests
-│   ├── test_monthly_aggregation.py # Monthly aggregation & feature tests
-│   ├── test_database.py      # Pytest MySQL schema & data validation
-│   └── test_database.php     # PHP PDO database connection & constraint tests
+│   ├── test_preprocessing.py # Preprocessing validation tests (8 tests)
+│   ├── test_monthly_aggregation.py # Monthly aggregation & feature tests (7 tests)
+│   ├── test_database.py      # Pytest MySQL schema & data validation (8 tests)
+│   ├── test_database.php     # PHP PDO database connection & constraint tests (11 tests)
+│   ├── test_backend.php      # PHP Backend Services & CRUD test harness (33 tests)
+│   └── test_backend_api.py   # Pytest HTTP API Endpoint integration suite (10 tests)
 ├── AGENTS.md                 # Agent development guidelines & constraints
 ├── PROJECT_REFERENCE.md      # Master 14-week specification & reference manual
 └── README.md                 # Project setup and documentation guide
@@ -98,12 +108,17 @@ Final Year Project/
 
 ## Running Verification Tests
 
-Run the full Python test suite (23 tests covering preprocessing, monthly aggregation, and database):
+Run the full Python test suite (33 tests covering preprocessing, monthly aggregation, database, and HTTP API):
 ```powershell
 python -m pytest tests/ -v
 ```
 
-Run the PHP PDO database verification suite:
+Run the PHP backend services and CRUD verification harness (33 assertions):
+```powershell
+& "C:\xampp\php\php.exe" tests/test_backend.php
+```
+
+Run the PHP PDO database schema test suite (11 assertions):
 ```powershell
 & "C:\xampp\php\php.exe" tests/test_database.php
 ```
