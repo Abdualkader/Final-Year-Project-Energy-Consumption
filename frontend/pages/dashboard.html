@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="EnerVision — Smart Web-Based Energy Consumption Prediction System Dashboard">
+  <title>Dashboard — EnerVision</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- EnerVision Custom Theme CSS -->
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <!-- Accessible Skip to Content Link -->
+  <a href="#mainContent" class="ev-skip-link">Skip to main content</a>
+
+  <!-- Mobile Backdrop Overlay -->
+  <div id="evSidebarBackdrop" class="ev-sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="ev-app-shell">
+
+    <!-- Reusable Sidebar Navigation -->
+    <aside id="evSidebar" class="ev-sidebar" aria-label="Main Navigation">
+      <a href="../index.html" class="ev-sidebar-brand">
+        <div class="ev-brand-icon" aria-hidden="true">
+          <i class="bi bi-lightning-charge-fill"></i>
+        </div>
+        <span class="ev-brand-text">EnerVision</span>
+        <span class="ev-brand-tag">v1.0</span>
+      </a>
+
+      <nav class="ev-sidebar-nav">
+        <div class="ev-nav-section-title">Overview</div>
+        <a href="dashboard.html" class="ev-nav-link active" aria-current="page">
+          <i class="bi bi-speedometer2"></i>
+          <span>Dashboard</span>
+        </a>
+
+        <div class="ev-nav-section-title">Data & Analysis</div>
+        <a href="energy-data.html" class="ev-nav-link">
+          <i class="bi bi-database"></i>
+          <span>Energy Data</span>
+          <span class="badge bg-secondary ev-nav-badge">24 Mo</span>
+        </a>
+        <a href="predictions.html" class="ev-nav-link">
+          <i class="bi bi-graph-up-arrow"></i>
+          <span>Predictions</span>
+          <span class="badge bg-warning text-dark ev-nav-badge">Week 11</span>
+        </a>
+        <a href="reports.html" class="ev-nav-link">
+          <i class="bi bi-file-earmark-bar-graph"></i>
+          <span>Reports</span>
+          <span class="badge bg-secondary ev-nav-badge">Week 13</span>
+        </a>
+
+        <div class="ev-nav-section-title">System</div>
+        <a href="login.html" class="ev-nav-link">
+          <i class="bi bi-person-circle"></i>
+          <span>User Account</span>
+        </a>
+      </nav>
+
+      <div class="ev-sidebar-footer">
+        <div class="ev-user-card">
+          <div class="ev-user-avatar" aria-hidden="true">EA</div>
+          <div class="overflow-hidden">
+            <div class="fw-semibold text-truncate small text-white">Energy Analyst</div>
+            <div class="text-truncate text-muted" style="font-size: 0.75rem;">analyst@enervision.local</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="ev-main-wrapper">
+
+      <!-- Sticky Top Header Navbar -->
+      <header class="ev-top-navbar">
+        <button id="evSidebarToggle" class="ev-sidebar-toggle-btn" aria-label="Toggle navigation drawer" aria-expanded="false">
+          <i class="bi bi-list"></i>
+        </button>
+
+        <div class="ev-header-title-area">
+          <span class="ev-header-page-title d-none d-sm-inline">System Overview</span>
+          <span class="ev-building-badge" title="Active Commercial Building Profile">
+            <i class="bi bi-building"></i>
+            <span>Hog_office_Betsy (Office)</span>
+          </span>
+        </div>
+
+        <div class="ev-top-actions">
+          <div id="evConnectionStatus" role="status" aria-live="polite">
+            <span class="ev-badge ev-badge-secondary"><i class="bi bi-arrow-repeat spin"></i> Connecting...</span>
+          </div>
+          <a href="energy-data.html" class="btn btn-sm btn-ev-outline d-none d-md-inline-flex align-items-center gap-1">
+            <i class="bi bi-table"></i> View Records
+          </a>
+          <a href="login.html" class="btn btn-sm btn-ev-primary d-inline-flex align-items-center gap-1">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Body Container -->
+      <main id="mainContent" class="ev-content-body">
+
+        <!-- Error Notification Alert Container -->
+        <div id="dashErrorAlert"></div>
+
+        <!-- Page Introduction Title Block -->
+        <section class="ev-page-intro" aria-labelledby="pageHeading">
+          <div class="d-flex justify-content-between align-items-md-center flex-column flex-md-row gap-2">
+            <div>
+              <h1 id="pageHeading">Energy Consumption Dashboard</h1>
+              <p>Continuous electricity monitoring and historical analytics for <strong id="dashBuildingName">Hog_office_Betsy</strong></p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-light text-dark border p-2">
+                <i class="bi bi-calendar-range me-1 text-primary"></i> <span id="dashDateRange">2016-01-01 to 2017-12-01</span>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Metric Stat Cards Grid -->
+        <section class="row g-3 mb-4" aria-label="Key Performance Indicators">
+          <!-- Stat 1: Total Energy -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="ev-card ev-stat-card mb-0">
+              <div class="ev-card-body">
+                <div class="ev-stat-header">
+                  <span class="ev-stat-label">Total 2-Year Consumption</span>
+                  <div class="ev-stat-icon-wrapper" aria-hidden="true">
+                    <i class="bi bi-lightning-charge"></i>
+                  </div>
+                </div>
+                <div id="statTotalKwh" class="ev-stat-value">—</div>
+                <p class="ev-stat-desc">
+                  <i class="bi bi-shield-check text-success"></i> BDG2 Verified Electricity
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 2: Monthly Average -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="ev-card ev-stat-card accent-blue mb-0">
+              <div class="ev-card-body">
+                <div class="ev-stat-header">
+                  <span class="ev-stat-label">Monthly Average</span>
+                  <div class="ev-stat-icon-wrapper" aria-hidden="true">
+                    <i class="bi bi-activity"></i>
+                  </div>
+                </div>
+                <div id="statAvgKwh" class="ev-stat-value">—</div>
+                <p class="ev-stat-desc">
+                  <i class="bi bi-calculator text-primary"></i> Mean aggregated load
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 3: Latest Recorded Consumption -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="ev-card ev-stat-card accent-emerald mb-0">
+              <div class="ev-card-body">
+                <div class="ev-stat-header">
+                  <span class="ev-stat-label">Latest Recorded Month</span>
+                  <div class="ev-stat-icon-wrapper" aria-hidden="true">
+                    <i class="bi bi-calendar-check"></i>
+                  </div>
+                </div>
+                <div id="statLatestKwh" class="ev-stat-value">—</div>
+                <p id="statLatestSubtitle" class="ev-stat-desc">
+                  <i class="bi bi-clock-history text-success"></i> Recorded: Dec 2017
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stat 4: Historical Observations Count -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="ev-card ev-stat-card accent-amber mb-0">
+              <div class="ev-card-body">
+                <div class="ev-stat-header">
+                  <span class="ev-stat-label">Dataset Records</span>
+                  <div class="ev-stat-icon-wrapper" aria-hidden="true">
+                    <i class="bi bi-layers"></i>
+                  </div>
+                </div>
+                <div id="statRecordCount" class="ev-stat-value">—</div>
+                <p class="ev-stat-desc">
+                  <i class="bi bi-check-all text-warning"></i> 17,544 Total Hours Cleaned
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Visualization Row: Historical Chart & Prediction Forecast Section -->
+        <section class="row g-4 mb-4">
+          
+          <!-- Historical Trend Section -->
+          <div class="col-12 col-lg-8">
+            <div class="ev-card h-100 mb-0">
+              <div class="ev-card-header">
+                <h2 class="ev-card-title fs-6">
+                  <i class="bi bi-graph-up text-primary" aria-hidden="true"></i> Historical Monthly Consumption Trend
+                </h2>
+                <span class="badge bg-light text-muted border">2016 – 2017 Actual Data</span>
+              </div>
+              <div class="ev-card-body">
+                <!-- SVG Trend Chart Container -->
+                <div id="dashHistoricalChart" class="ev-chart-container" role="region" aria-label="Historical Monthly Consumption Chart">
+                  <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                      <span class="visually-hidden">Loading historical trend...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Predictions Placeholder (Clearly badged as upcoming) -->
+          <div class="col-12 col-lg-4">
+            <div class="ev-card h-100 mb-0">
+              <div class="ev-card-header">
+                <h2 class="ev-card-title fs-6">
+                  <i class="bi bi-magic text-warning" aria-hidden="true"></i> ML Consumption Forecast
+                </h2>
+                <span class="badge bg-warning text-dark">Upcoming</span>
+              </div>
+              <div class="ev-card-body d-flex flex-column justify-content-center">
+                <!-- Honest Inactive Feature Box -->
+                <div class="ev-upcoming-card">
+                  <div class="ev-upcoming-badge">
+                    <i class="bi bi-gear-wide-connected"></i> In Development: Weeks 9–12
+                  </div>
+                  <h3 class="fs-6 fw-bold mb-2">Machine Learning Forecasting Engine</h3>
+                  <p class="small text-muted mb-3">
+                    In upcoming phases, Scikit-learn Linear Regression will be trained on BDG2 historical time-series data to forecast future 12-month electricity consumption.
+                  </p>
+                  <div class="p-3 bg-white rounded border text-start small mb-3">
+                    <div class="fw-semibold text-dark mb-1"><i class="bi bi-cpu me-1 text-primary"></i> Planned Capabilities:</div>
+                    <ul class="mb-0 ps-3 text-muted">
+                      <li>Linear Regression / Random Forest models</li>
+                      <li>Inference via Python CLI Subprocess bridge</li>
+                      <li>Confidence intervals and error metrics (MAE, RMSE, R²)</li>
+                    </ul>
+                  </div>
+                  <a href="predictions.html" class="btn btn-sm btn-ev-outline">
+                    <i class="bi bi-info-circle me-1"></i> View ML Architecture Spec
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- Recent Records Activity Table -->
+        <section class="ev-card mb-0" aria-labelledby="recentRecordsHeading">
+          <div class="ev-card-header">
+            <h2 id="recentRecordsHeading" class="ev-card-title fs-6">
+              <i class="bi bi-clock-history text-teal" aria-hidden="true"></i> Recent Historical Monthly Records
+            </h2>
+            <a href="energy-data.html" class="btn btn-sm btn-ev-outline">
+              View All 24 Records <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+          <div class="ev-card-body p-0">
+            <div class="ev-table-wrapper">
+              <table class="ev-table" aria-label="Recent Historical Records">
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Billing Month</th>
+                    <th scope="col">Canonical Date</th>
+                    <th scope="col">Monthly Energy (kWh)</th>
+                    <th scope="col">Mean Hourly Load</th>
+                    <th scope="col">Peak Demand</th>
+                  </tr>
+                </thead>
+                <tbody id="dashRecentTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                      <div class="spinner-border spinner-border-sm text-secondary me-2" role="status"></div>
+                      Loading recent historical records...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Application Footer -->
+      <footer class="ev-app-footer">
+        <div>
+          <strong>EnerVision</strong> — Smart Web-Based Energy Consumption Prediction System &copy; 2026
+        </div>
+        <div class="text-muted small">
+          Dataset: Building Data Genome Project 2 (BDG2) &bull; Clean Three-Layer Monolith
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Reusable Client Scripts -->
+  <script src="../js/api.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>
