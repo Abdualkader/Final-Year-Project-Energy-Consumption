@@ -13,6 +13,8 @@ const EnerVisionApp = {
     this.setupSidebar();
     this.setupBackdrop();
     this.setupConnectionIndicator();
+    this.setupSettingsModal();
+    this.setupUserSession();
   },
 
   /**
@@ -74,6 +76,118 @@ const EnerVisionApp = {
     } catch (err) {
       indicator.innerHTML = '<span class="ev-badge ev-badge-warning"><i class="bi bi-exclamation-triangle-fill"></i> Backend Offline</span>';
       indicator.title = 'Cannot reach backend API. Ensure XAMPP Apache and MySQL are running.';
+    }
+  },
+
+  /**
+   * Initializes system preferences modal and unit switching
+   */
+  setupSettingsModal() {
+    const saveBtn = document.getElementById('btnSaveSettings');
+    if (!saveBtn) return;
+
+    const unitSelect = document.getElementById('settingEnergyUnit');
+    if (unitSelect) {
+      const savedUnit = localStorage.getItem('enervision_energy_unit') || 'kwh';
+      unitSelect.value = savedUnit;
+    }
+
+    saveBtn.addEventListener('click', () => {
+      if (unitSelect) {
+        localStorage.setItem('enervision_energy_unit', unitSelect.value);
+      }
+      const feedback = document.getElementById('settingsSaveFeedback');
+      if (feedback) {
+        feedback.classList.remove('d-none');
+        setTimeout(() => feedback.classList.add('d-none'), 3000);
+      }
+      setTimeout(() => {
+        const modalEl = document.getElementById('settingsModal');
+        if (modalEl && window.bootstrap) {
+          const modalInstance = bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+        }
+      }, 800);
+    });
+  },
+
+  /**
+   * Synchronizes authenticated user state across the UI and binds logout buttons
+   */
+  async setupUserSession() {
+    try {
+      if (window.AuthApi) {
+        const resp = await AuthApi.me();
+        if (resp && resp.data && resp.data.authenticated && resp.data.user) {
+          const user = resp.data.user;
+          this.applyUserToUI(user);
+        } else {
+          // Check sessionStorage fallback
+          const stored = sessionStorage.getItem('enervision_active_user');
+          if (stored) {
+            try {
+              this.applyUserToUI(JSON.parse(stored));
+            } catch (e) { /* ignore parse error */ }
+          }
+        }
+      }
+    } catch (e) {
+      // Offline or network error; keep default static display
+    }
+
+    // Bind logout handlers
+    const logoutBtns = [
+      document.getElementById('sidebarLogoutLink'),
+      document.getElementById('menuLogoutBtn')
+    ].filter(Boolean);
+
+    logoutBtns.forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+          if (window.AuthApi) {
+            await AuthApi.logout();
+          }
+        } catch (err) { /* ignore */ }
+        sessionStorage.removeItem('enervision_active_user');
+        window.location.href = 'login.html';
+      });
+    });
+  },
+
+  /**
+   * Applies user profile attributes to DOM headers and sidebar
+   */
+  applyUserToUI(user) {
+    if (!user) return;
+    const nameEls = [
+      document.getElementById('sidebarUserName'),
+      document.getElementById('dropdownUserName')
+    ].filter(Boolean);
+    nameEls.forEach(el => el.textContent = user.name || 'User');
+
+    const emailEls = [
+      document.getElementById('sidebarUserEmail'),
+      document.getElementById('dropdownUserEmail')
+    ].filter(Boolean);
+    emailEls.forEach(el => el.textContent = user.email || '');
+
+    const roleEl = document.getElementById('dropdownUserRole');
+    if (roleEl && user.role) {
+      roleEl.textContent = `Role: ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}`;
+    }
+
+    const headerLabel = document.getElementById('headerUserLabel');
+    if (headerLabel && user.name) {
+      const firstName = user.name.split(' ')[0];
+      headerLabel.textContent = firstName;
+    }
+
+    const avatarEl = document.getElementById('sidebarUserAvatar');
+    if (avatarEl && user.name) {
+      const parts = user.name.trim().split(/\s+/);
+      const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].substring(0, 2).toUpperCase();
+      avatarEl.textContent = initials;
     }
   },
 

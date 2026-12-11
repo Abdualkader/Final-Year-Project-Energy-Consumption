@@ -1,7 +1,15 @@
 /**
- * EnerVision — Energy Data Page Controller
- * Handles table rendering, multi-parameter filtering (year, month, search),
- * sorting, pagination, record detail inspection modal, and robust error/empty states.
+ * EnerVision — Energy Data Page Controller (Week 7)
+ *
+ * Full Energy Data Management Module:
+ * - Table rendering, multi-parameter filtering (year, month, search), sorting, pagination
+ * - Single-record detail inspection modal
+ * - Manual record creation (Add Modal) with client/server validation & duplicate prevention
+ * - Record modification (Edit Modal) with prepared statement updates
+ * - Safe record deletion with explicit confirmation dialog
+ * - Secure CSV file upload & validation pipeline (All-or-Nothing vs Skip Invalid)
+ * - Granular CSV import summary with row-by-row error reporting
+ * - Sample CSV template generator & download
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -19,15 +27,21 @@ const EnergyDataController = {
       month: '',
       search: '',
       sort: 'asc'
-    }
+    },
+    selectedCsvFile: null
   },
 
   async init() {
-    this.setupEventListeners();
+    this.setupFilterListeners();
+    this.setupCrudFormListeners();
+    this.setupCsvImportListeners();
     await this.fetchData();
   },
 
-  setupEventListeners() {
+  /* =====================================================================
+   * 1. Filters & Search Controls
+   * ===================================================================== */
+  setupFilterListeners() {
     // Year filter dropdown
     const yearSelect = document.getElementById('filterYear');
     if (yearSelect) {
@@ -115,7 +129,7 @@ const EnergyDataController = {
       result = result.filter((r) => r.month === targetMonth);
     }
 
-    // Filter Search Text (Month name, year, or consumption)
+    // Filter Search Text (Month name, year, consumption, or date)
     if (this.state.filters.search) {
       const query = this.state.filters.search;
       result = result.filter((r) => {
@@ -147,7 +161,6 @@ const EnergyDataController = {
     const countBadge = document.getElementById('filteredCountBadge');
 
     if (errorContainer) errorContainer.innerHTML = '';
-
     if (!tbody) return;
 
     if (countBadge) {
@@ -178,9 +191,17 @@ const EnergyDataController = {
           <td class="ev-table-num">${r.peak_demand_kwh ? EnerVisionApp.formatNumber(r.peak_demand_kwh) + ' kW' : '—'}</td>
           <td class="text-muted">${r.hours_count || 720} hrs</td>
           <td class="text-end">
-            <button class="btn btn-sm btn-ev-outline py-1 px-2" title="Inspect Record Details" onclick="EnergyDataController.openDetailModal(${r.id})">
-              <i class="bi bi-eye"></i> View
-            </button>
+            <div class="ev-action-btn-group">
+              <button class="btn btn-sm btn-ev-outline py-1 px-2" title="Inspect Record Details" onclick="EnergyDataController.openDetailModal(${r.id})">
+                <i class="bi bi-eye"></i> View
+              </button>
+              <button class="btn btn-sm btn-ev-outline text-primary py-1 px-2" title="Edit Record" onclick="EnergyDataController.openEditModal(${r.id})">
+                <i class="bi bi-pencil"></i> Edit
+              </button>
+              <button class="btn btn-sm btn-outline-danger py-1 px-2" title="Delete Record" onclick="EnergyDataController.openDeleteModal(${r.id})">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -208,7 +229,7 @@ const EnergyDataController = {
 
     let paginationHtml = '<ul class="pagination pagination-sm mb-0">';
     
-    // Prev
+    // Previous
     paginationHtml += `
       <li class="page-item ${this.state.currentPage === 1 ? 'disabled' : ''}">
         <button class="page-link" onclick="EnergyDataController.goToPage(${this.state.currentPage - 1})" aria-label="Previous">
@@ -217,7 +238,7 @@ const EnergyDataController = {
       </li>
     `;
 
-    // Pages
+    // Numeric Pages
     for (let p = 1; p <= totalPages; p++) {
       paginationHtml += `
         <li class="page-item ${this.state.currentPage === p ? 'active' : ''}">
@@ -247,6 +268,9 @@ const EnergyDataController = {
     this.renderPagination();
   },
 
+  /* =====================================================================
+   * 2. View Single Record Modal
+   * ===================================================================== */
   async openDetailModal(id) {
     try {
       const resp = await EnergyApi.getById(id);
@@ -267,12 +291,599 @@ const EnergyDataController = {
 
       const modalEl = document.getElementById('recordDetailModal');
       if (modalEl && window.bootstrap) {
-        const modal = new bootstrap.Modal(modalEl);
+        const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
         modal.show();
       }
     } catch (err) {
       alert('Failed to retrieve record details: ' + err.message);
     }
+  },
+
+  /* =====================================================================
+   * 3. Add Record Workflow
+   * ===================================================================== */
+  setupCrudFormListeners() {
+    // 3.1 Add Form Date Auto-Sync
+    const addYearInput = document.getElementById('addYear');
+    const addMonthSelect = document.getElementById('addMonth');
+    const addDateInput = document.getElementById('addRecordDate');
+
+    const syncAddDate = () => {
+      const y = addYearInput ? addYearInput.value : '2018';
+      const m = addMonthSelect ? String(addMonthSelect.value).padStart(2, '0') : '01';
+      if (addDateInput) {
+        addDateInput.value = `${y}-${m}-01`;
+      }
+    };
+    if (addYearInput) addYearInput.addEventListener('input', syncAddDate);
+    if (addMonthSelect) addMonthSelect.addEventListener('change', syncAddDate);
+
+    // 3.2 Add Form Submission
+    const formAdd = document.getElementById('formAddRecord');
+    if (formAdd) {
+      formAdd.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await this.submitAddRecord();
+      });
+    }
+
+    // 3.3 Edit Form Date Auto-Sync
+    const editYearInput = document.getElementById('editYear');
+    const editMonthSelect = document.getElementById('editMonth');
+    const editDateInput = document.getElementById('editRecordDate');
+
+    const syncEditDate = () => {
+      const y = editYearInput ? editYearInput.value : '';
+      const m = editMonthSelect ? String(editMonthSelect.value).padStart(2, '0') : '';
+      if (editDateInput && y && m) {
+        editDateInput.value = `${y}-${m}-01`;
+      }
+    };
+    if (editYearInput) editYearInput.addEventListener('input', syncEditDate);
+    if (editMonthSelect) editMonthSelect.addEventListener('change', syncEditDate);
+
+    // 3.4 Edit Form Submission
+    const formEdit = document.getElementById('formEditRecord');
+    if (formEdit) {
+      formEdit.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await this.submitEditRecord();
+      });
+    }
+
+    // 3.5 Delete Form Confirmation
+    const btnConfirmDelete = document.getElementById('btnConfirmDeleteRecord');
+    if (btnConfirmDelete) {
+      btnConfirmDelete.addEventListener('click', async () => {
+        await this.submitDeleteRecord();
+      });
+    }
+  },
+
+  async submitAddRecord() {
+    const alertBox = document.getElementById('addRecordAlert');
+    const btnSubmit = document.getElementById('btnSubmitAddRecord');
+    if (alertBox) alertBox.innerHTML = '';
+
+    const year = parseInt(document.getElementById('addYear')?.value, 10);
+    const month = parseInt(document.getElementById('addMonth')?.value, 10);
+    const consumption = parseFloat(document.getElementById('addConsumption')?.value);
+    const meanHourly = document.getElementById('addMeanHourly')?.value;
+    const peakDemand = document.getElementById('addPeakDemand')?.value;
+    const minHourly = document.getElementById('addMinHourly')?.value;
+    const stdHourly = document.getElementById('addStdHourly')?.value;
+    const hoursCount = document.getElementById('addHoursCount')?.value;
+
+    // Client-side Validation
+    if (isNaN(year) || year < 2000 || year > 2100) {
+      this.showModalAlert(alertBox, 'Please enter a valid calendar year between 2000 and 2100.', 'danger');
+      return;
+    }
+    if (isNaN(month) || month < 1 || month > 12) {
+      this.showModalAlert(alertBox, 'Please select a valid calendar month (1–12).', 'danger');
+      return;
+    }
+    if (isNaN(consumption) || consumption < 0) {
+      this.showModalAlert(alertBox, 'Monthly consumption must be a positive numeric value.', 'danger');
+      return;
+    }
+
+    const payload = {
+      building_id: 'Hog_office_Betsy',
+      meter_id: 'electricity',
+      year,
+      month,
+      consumption_kwh: consumption,
+      record_date: `${year}-${String(month).padStart(2, '0')}-01`
+    };
+
+    if (meanHourly !== '' && !isNaN(parseFloat(meanHourly))) payload.mean_hourly_kwh = parseFloat(meanHourly);
+    if (peakDemand !== '' && !isNaN(parseFloat(peakDemand))) payload.peak_demand_kwh = parseFloat(peakDemand);
+    if (minHourly !== '' && !isNaN(parseFloat(minHourly))) payload.min_hourly_kwh = parseFloat(minHourly);
+    if (stdHourly !== '' && !isNaN(parseFloat(stdHourly))) payload.std_hourly_kwh = parseFloat(stdHourly);
+    if (hoursCount !== '' && !isNaN(parseInt(hoursCount, 10))) payload.hours_count = parseInt(hoursCount, 10);
+
+    try {
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Saving...';
+      }
+
+      const resp = await EnergyApi.create(payload);
+
+      // Hide modal
+      const modalEl = document.getElementById('addRecordModal');
+      if (modalEl && window.bootstrap) {
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+      }
+
+      // Reset form
+      document.getElementById('formAddRecord')?.reset();
+      document.getElementById('addYear').value = '2018';
+      document.getElementById('addRecordDate').value = '2018-01-01';
+
+      // Refresh data
+      await this.fetchData();
+      this.showGlobalToast(`Record for ${EnerVisionApp.getMonthName(month)} ${year} added successfully!`, 'success');
+
+    } catch (err) {
+      console.error('[Add Record Error]', err);
+      this.showModalAlert(alertBox, err.message || 'Failed to create record.', 'danger');
+    } finally {
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<i class="bi bi-check-circle me-1"></i> Save Energy Record';
+      }
+    }
+  },
+
+  /* =====================================================================
+   * 4. Edit Record Workflow
+   * ===================================================================== */
+  async openEditModal(id) {
+    const alertBox = document.getElementById('editRecordAlert');
+    if (alertBox) alertBox.innerHTML = '';
+
+    try {
+      const resp = await EnergyApi.getById(id);
+      const r = resp.data;
+      if (!r) return;
+
+      document.getElementById('editRecordId').value = r.id;
+      document.getElementById('editRecordBadge').textContent = '#' + r.id;
+      document.getElementById('editBuildingId').value = r.building_id;
+      document.getElementById('editMeterId').value = r.meter_id;
+      document.getElementById('editYear').value = r.year;
+      document.getElementById('editMonth').value = r.month;
+      document.getElementById('editRecordDate').value = r.record_date;
+      document.getElementById('editConsumption').value = r.consumption_kwh;
+      document.getElementById('editMeanHourly').value = r.mean_hourly_kwh ?? '';
+      document.getElementById('editPeakDemand').value = r.peak_demand_kwh ?? '';
+      document.getElementById('editMinHourly').value = r.min_hourly_kwh ?? '';
+      document.getElementById('editStdHourly').value = r.std_hourly_kwh ?? '';
+      document.getElementById('editHoursCount').value = r.hours_count ?? '';
+      document.getElementById('editTimeIndex').value = r.time_index ?? '';
+
+      const modalEl = document.getElementById('editRecordModal');
+      if (modalEl && window.bootstrap) {
+        const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+        modal.show();
+      }
+    } catch (err) {
+      alert('Failed to load record for editing: ' + err.message);
+    }
+  },
+
+  async submitEditRecord() {
+    const alertBox = document.getElementById('editRecordAlert');
+    const btnSubmit = document.getElementById('btnSubmitEditRecord');
+    if (alertBox) alertBox.innerHTML = '';
+
+    const id = parseInt(document.getElementById('editRecordId')?.value, 10);
+    const year = parseInt(document.getElementById('editYear')?.value, 10);
+    const month = parseInt(document.getElementById('editMonth')?.value, 10);
+    const consumption = parseFloat(document.getElementById('editConsumption')?.value);
+    const meanHourly = document.getElementById('editMeanHourly')?.value;
+    const peakDemand = document.getElementById('editPeakDemand')?.value;
+    const minHourly = document.getElementById('editMinHourly')?.value;
+    const stdHourly = document.getElementById('editStdHourly')?.value;
+    const hoursCount = document.getElementById('editHoursCount')?.value;
+    const timeIndex = document.getElementById('editTimeIndex')?.value;
+
+    if (isNaN(id) || id <= 0) {
+      this.showModalAlert(alertBox, 'Invalid Record ID.', 'danger');
+      return;
+    }
+    if (isNaN(year) || year < 2000 || year > 2100) {
+      this.showModalAlert(alertBox, 'Please enter a valid year between 2000 and 2100.', 'danger');
+      return;
+    }
+    if (isNaN(month) || month < 1 || month > 12) {
+      this.showModalAlert(alertBox, 'Please select a valid month (1–12).', 'danger');
+      return;
+    }
+    if (isNaN(consumption) || consumption < 0) {
+      this.showModalAlert(alertBox, 'Consumption must be a positive numeric value.', 'danger');
+      return;
+    }
+
+    const payload = {
+      id,
+      year,
+      month,
+      consumption_kwh: consumption,
+      record_date: `${year}-${String(month).padStart(2, '0')}-01`,
+      mean_hourly_kwh: meanHourly !== '' ? parseFloat(meanHourly) : null,
+      peak_demand_kwh: peakDemand !== '' ? parseFloat(peakDemand) : null,
+      min_hourly_kwh: minHourly !== '' ? parseFloat(minHourly) : null,
+      std_hourly_kwh: stdHourly !== '' ? parseFloat(stdHourly) : null,
+      hours_count: hoursCount !== '' ? parseInt(hoursCount, 10) : null,
+      time_index: timeIndex !== '' ? parseInt(timeIndex, 10) : null
+    };
+
+    try {
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Updating...';
+      }
+
+      await EnergyApi.update(payload);
+
+      // Hide modal
+      const modalEl = document.getElementById('editRecordModal');
+      if (modalEl && window.bootstrap) {
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+      }
+
+      await this.fetchData();
+      this.showGlobalToast(`Record #${id} (${EnerVisionApp.getMonthName(month)} ${year}) updated successfully!`, 'success');
+
+    } catch (err) {
+      console.error('[Edit Record Error]', err);
+      this.showModalAlert(alertBox, err.message || 'Failed to update record.', 'danger');
+    } finally {
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<i class="bi bi-save me-1"></i> Update Record';
+      }
+    }
+  },
+
+  /* =====================================================================
+   * 5. Delete Record Workflow
+   * ===================================================================== */
+  openDeleteModal(id) {
+    const alertBox = document.getElementById('deleteRecordAlert');
+    if (alertBox) alertBox.innerHTML = '';
+
+    const rec = this.state.records.find((r) => r.id === id);
+    document.getElementById('deleteRecordId').value = id;
+
+    const detailsEl = document.getElementById('deleteRecordDetails');
+    if (detailsEl) {
+      if (rec) {
+        detailsEl.innerHTML = `
+          <span>#${rec.id} &bull; ${EnerVisionApp.getMonthName(rec.month)} ${rec.year}</span>
+          <span class="badge bg-light text-dark border ms-2">${EnerVisionApp.formatKwh(rec.consumption_kwh)}</span>
+        `;
+      } else {
+        detailsEl.textContent = `Record ID #${id}`;
+      }
+    }
+
+    const modalEl = document.getElementById('deleteConfirmModal');
+    if (modalEl && window.bootstrap) {
+      const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+      modal.show();
+    }
+  },
+
+  async submitDeleteRecord() {
+    const alertBox = document.getElementById('deleteRecordAlert');
+    const btnConfirm = document.getElementById('btnConfirmDeleteRecord');
+    const id = parseInt(document.getElementById('deleteRecordId')?.value, 10);
+
+    if (isNaN(id) || id <= 0) {
+      this.showModalAlert(alertBox, 'Invalid Record ID for deletion.', 'danger');
+      return;
+    }
+
+    try {
+      if (btnConfirm) {
+        btnConfirm.disabled = true;
+        btnConfirm.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Deleting...';
+      }
+
+      await EnergyApi.delete(id);
+
+      // Hide modal
+      const modalEl = document.getElementById('deleteConfirmModal');
+      if (modalEl && window.bootstrap) {
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+      }
+
+      await this.fetchData();
+      this.showGlobalToast(`Record #${id} has been permanently deleted.`, 'success');
+
+    } catch (err) {
+      console.error('[Delete Record Error]', err);
+      this.showModalAlert(alertBox, err.message || 'Failed to delete record.', 'danger');
+    } finally {
+      if (btnConfirm) {
+        btnConfirm.disabled = false;
+        btnConfirm.innerHTML = '<i class="bi bi-trash3 me-1"></i> Delete Record';
+      }
+    }
+  },
+
+  /* =====================================================================
+   * 6. CSV Import & Validation Workflow
+   * ===================================================================== */
+  setupCsvImportListeners() {
+    const dropzone = document.getElementById('csvDropzone');
+    const fileInput = document.getElementById('csvFileInput');
+    const btnRemoveFile = document.getElementById('btnRemoveSelectedFile');
+    const formImport = document.getElementById('formImportCsv');
+    const btnDownloadTemplate = document.getElementById('btnDownloadCsvTemplate');
+
+    if (dropzone && fileInput) {
+      // Trigger file dialog on click
+      dropzone.addEventListener('click', (e) => {
+        if (e.target.id === 'btnRemoveSelectedFile' || e.target.closest('#btnRemoveSelectedFile')) return;
+        fileInput.click();
+      });
+
+      // Drag and drop events
+      ['dragenter', 'dragover'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('dragover');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+          this.handleCsvFileSelection(files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+          this.handleCsvFileSelection(files[0]);
+        }
+      });
+    }
+
+    if (btnRemoveFile) {
+      btnRemoveFile.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.clearCsvFileSelection();
+      });
+    }
+
+    if (btnDownloadTemplate) {
+      btnDownloadTemplate.addEventListener('click', () => {
+        this.downloadCsvTemplate();
+      });
+    }
+
+    if (formImport) {
+      formImport.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await this.submitCsvImport();
+      });
+    }
+  },
+
+  handleCsvFileSelection(file) {
+    const alertBox = document.getElementById('csvImportAlert');
+    if (alertBox) alertBox.innerHTML = '';
+
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      this.showModalAlert(alertBox, 'Only .csv files are supported. Please select a valid CSV file.', 'danger');
+      this.clearCsvFileSelection();
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      this.showModalAlert(alertBox, 'File size exceeds the 5 MB limit.', 'danger');
+      this.clearCsvFileSelection();
+      return;
+    }
+
+    this.state.selectedCsvFile = file;
+
+    const fileInfo = document.getElementById('csvFileSelectedInfo');
+    const nameEl = document.getElementById('csvSelectedName');
+    const sizeEl = document.getElementById('csvSelectedSize');
+
+    if (nameEl) nameEl.textContent = file.name;
+    if (sizeEl) sizeEl.textContent = `(${(file.size / 1024).toFixed(1)} KB)`;
+    if (fileInfo) fileInfo.classList.remove('d-none');
+  },
+
+  clearCsvFileSelection() {
+    this.state.selectedCsvFile = null;
+    const fileInput = document.getElementById('csvFileInput');
+    if (fileInput) fileInput.value = '';
+    const fileInfo = document.getElementById('csvFileSelectedInfo');
+    if (fileInfo) fileInfo.classList.add('d-none');
+  },
+
+  downloadCsvTemplate() {
+    const sampleCsv = [
+      'year,month,consumption_kwh,mean_hourly_kwh,peak_demand_kwh,hours_count',
+      '2018,1,235000.500,315.861,540.250,744',
+      '2018,2,228400.120,339.881,670.100,672',
+      '2018,3,275000.000,369.624,750.500,744'
+    ].join('\r\n');
+
+    const blob = new Blob([sampleCsv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'enervision_energy_template.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  },
+
+  async submitCsvImport() {
+    const alertBox = document.getElementById('csvImportAlert');
+    const btnSubmit = document.getElementById('btnSubmitImportCsv');
+    const summaryCard = document.getElementById('csvImportSummaryCard');
+    const errorContainer = document.getElementById('csvErrorContainer');
+    const errorTableBody = document.getElementById('csvErrorsTableBody');
+
+    if (alertBox) alertBox.innerHTML = '';
+    if (summaryCard) summaryCard.classList.add('d-none');
+    if (errorContainer) errorContainer.classList.add('d-none');
+    if (errorTableBody) errorTableBody.innerHTML = '';
+
+    if (!this.state.selectedCsvFile) {
+      this.showModalAlert(alertBox, 'Please drag & drop or select a CSV file first.', 'danger');
+      return;
+    }
+
+    const mode = document.querySelector('input[name="csvImportMode"]:checked')?.value || 'all_or_nothing';
+
+    try {
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Validating & Importing...';
+      }
+
+      const resp = await EnergyApi.importCsv(this.state.selectedCsvFile, mode);
+      const summary = resp.data || {};
+
+      this.renderCsvImportSummary(summary, alertBox);
+
+      // Refresh table if records were imported
+      if (summary.imported_rows > 0) {
+        await this.fetchData();
+        this.showGlobalToast(`CSV Import Complete: ${summary.imported_rows} record(s) imported.`, 'success');
+      }
+
+    } catch (err) {
+      console.error('[CSV Import Error]', err);
+      // If error payload has audit summary
+      if (err.errors && typeof err.errors === 'object' && err.errors.total_rows_read !== undefined) {
+        this.renderCsvImportSummary(err.errors, alertBox);
+      } else {
+        this.showModalAlert(alertBox, err.message || 'CSV Import failed.', 'danger');
+      }
+    } finally {
+      if (btnSubmit) {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<i class="bi bi-upload me-1"></i> Upload & Process CSV';
+      }
+    }
+  },
+
+  renderCsvImportSummary(summary, alertBox) {
+    const summaryCard = document.getElementById('csvImportSummaryCard');
+    const badge = document.getElementById('csvSummaryStatusBadge');
+    const countTotal = document.getElementById('csvCountTotal');
+    const countValid = document.getElementById('csvCountValid');
+    const countImported = document.getElementById('csvCountImported');
+    const countDuplicates = document.getElementById('csvCountDuplicates');
+    const countInvalid = document.getElementById('csvCountInvalid');
+    const errorContainer = document.getElementById('csvErrorContainer');
+    const errorTableBody = document.getElementById('csvErrorsTableBody');
+
+    if (summaryCard) summaryCard.classList.remove('d-none');
+
+    const total = summary.total_rows_read ?? 0;
+    const valid = summary.valid_rows ?? 0;
+    const imported = summary.imported_rows ?? 0;
+    const duplicates = summary.duplicate_rows ?? 0;
+    const invalid = summary.invalid_rows ?? 0;
+    const status = summary.status ?? (summary.success ? 'completed' : 'rejected');
+
+    if (countTotal) countTotal.textContent = total;
+    if (countValid) countValid.textContent = valid;
+    if (countImported) countImported.textContent = imported;
+    if (countDuplicates) countDuplicates.textContent = duplicates;
+    if (countInvalid) countInvalid.textContent = invalid;
+
+    if (badge) {
+      if (status === 'completed') {
+        badge.className = 'ev-badge ev-badge-success';
+        badge.textContent = 'Completed (100%)';
+      } else if (status === 'partial') {
+        badge.className = 'ev-badge ev-badge-warning';
+        badge.textContent = 'Partial Import';
+      } else {
+        badge.className = 'ev-badge ev-badge-danger';
+        badge.textContent = 'Import Rejected';
+      }
+    }
+
+    // Top status message
+    if (alertBox) {
+      const alertType = status === 'completed' ? 'success' : (status === 'partial' ? 'warning' : 'danger');
+      this.showModalAlert(alertBox, summary.message || 'Import processed.', alertType);
+    }
+
+    // Render row validation error list if present
+    if (summary.errors && summary.errors.length > 0 && errorContainer && errorTableBody) {
+      errorContainer.classList.remove('d-none');
+      errorTableBody.innerHTML = summary.errors.map((err) => {
+        return `
+          <tr>
+            <td class="fw-bold">Line ${err.row || '—'}</td>
+            <td><code>${err.field || 'general'}</code></td>
+            <td class="text-danger">${err.message || 'Validation error'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  },
+
+  /* =====================================================================
+   * Helpers
+   * ===================================================================== */
+  showModalAlert(container, message, type = 'info') {
+    if (!container) return;
+    const icon = type === 'success' ? 'check-circle' : (type === 'warning' ? 'exclamation-triangle' : 'exclamation-octagon');
+    container.innerHTML = `
+      <div class="alert alert-${type} alert-dismissible fade show small d-flex align-items-center mb-3" role="alert">
+        <i class="bi bi-${icon}-fill me-2 fs-5 flex-shrink-0"></i>
+        <div>${message}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    `;
+  },
+
+  showGlobalToast(message, type = 'success') {
+    const errorContainer = document.getElementById('energyErrorAlert');
+    if (!errorContainer) return;
+    const icon = type === 'success' ? 'check-circle' : 'info-circle';
+    errorContainer.innerHTML = `
+      <div class="alert alert-${type} alert-dismissible fade show d-flex align-items-center mb-3" role="alert">
+        <i class="bi bi-${icon}-fill me-2 fs-5 flex-shrink-0"></i>
+        <div><strong>Notice:</strong> ${message}</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    `;
+    setTimeout(() => {
+      errorContainer.innerHTML = '';
+    }, 6000);
   },
 
   renderLoadingState() {
@@ -289,7 +900,7 @@ const EnergyDataController = {
           <td><span class="ev-skeleton" style="width: 75px; height: 18px;"></span></td>
           <td><span class="ev-skeleton" style="width: 75px; height: 18px;"></span></td>
           <td><span class="ev-skeleton" style="width: 60px; height: 18px;"></span></td>
-          <td class="text-end"><span class="ev-skeleton" style="width: 60px; height: 24px;"></span></td>
+          <td class="text-end"><span class="ev-skeleton" style="width: 90px; height: 24px;"></span></td>
         </tr>
       `;
     }

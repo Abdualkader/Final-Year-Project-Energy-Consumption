@@ -54,6 +54,16 @@ class Response
      */
     public static function error(string $message = 'An error occurred while processing your request.', array $errors = [], int $statusCode = 400): void
     {
+        // Sanitize 500-level internal server errors to prevent information disclosure (paths, SQL, credentials)
+        if ($statusCode >= 500) {
+            if (isset($errors['exception'])) {
+                $rawEx = is_string($errors['exception']) ? $errors['exception'] : json_encode($errors['exception']);
+                error_log('[EnerVision Server Exception Sanitized] ' . $rawEx);
+                unset($errors['exception']);
+                $errors['error_type'] = 'InternalServerError';
+            }
+        }
+
         $payload = [
             'success' => false,
             'message' => $message,

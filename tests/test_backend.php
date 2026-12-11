@@ -233,6 +233,22 @@ runTest(AuthMiddleware::user()['email'] === 'admin@enervision.local', "7.4 AuthM
 AuthMiddleware::logout();
 runTest(!AuthMiddleware::check(), "7.5 AuthMiddleware::logout() clears user session");
 
+// --- 8. Week 8 Dashboard Analytics Tests ---
+echo "\n--- 8. Week 8 Dashboard Analytics Tests ---\n";
+$availYears = $energyService->getAvailableYears();
+runTest(in_array(2016, $availYears, true) && in_array(2017, $availYears, true), "8.1 getAvailableYears() returns [2016, 2017]");
+
+$analytics = $energyService->getDashboardAnalytics();
+runTest($analytics['summary']['total_records'] === 24, "8.2 getDashboardAnalytics() returns 24 records");
+runTest((float)$analytics['summary']['total_consumption_kwh'] === 11475365.26, "8.3 total_consumption_kwh matches BDG2 baseline (11,475,365.26 kWh)");
+runTest($analytics['summary']['min_record']['year'] === 2017 && $analytics['summary']['min_record']['month'] === 12, "8.4 min_record identifies Dec 2017 trough");
+runTest($analytics['summary']['max_record']['year'] === 2016 && $analytics['summary']['max_record']['month'] === 7, "8.5 max_record identifies Jul 2016 peak");
+runTest(count($analytics['timeline']) === 24, "8.6 timeline contains 24 chronological points");
+runTest(isset($analytics['monthly_comparison']['datasets']['2016']) && count($analytics['monthly_comparison']['datasets']['2016']) === 12, "8.7 monthly_comparison contains 12-month series for 2016");
+
+$filtered2016 = $energyService->getDashboardAnalytics(['year' => 2016]);
+runTest($filtered2016['summary']['total_records'] === 12, "8.8 getDashboardAnalytics(year=2016) filters to 12 records");
+
 // --- Final Summary ---
 echo "\n======================================================\n";
 echo " Test Results: {$testsPassed} Passed, {$testsFailed} Failed\n";

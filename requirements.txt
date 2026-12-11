@@ -1,0 +1,9 @@
+# EnerVision Python Dependencies
+pandas>=2.0.0
+numpy>=1.24.0
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+pymysql>=1.1.0
+requests>=2.31.0
+pytest>=8.0.0
+python-pptx>=0.6.21

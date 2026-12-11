@@ -1,0 +1,62 @@
+{
+  "training_metrics": {
+    "mae_kwh": 53407.13,
+    "rmse_kwh": 67329.77,
+    "r2_score": 0.9419,
+    "mape_pct": 12.54,
+    "mean_bias_kwh": -0.0,
+    "max_error_kwh": 151370.4,
+    "sample_count": 12
+  },
+  "validation_metrics": {
+    "mae_kwh": 49534.19,
+    "rmse_kwh": 66387.0,
+    "r2_score": 0.9304,
+    "mape_pct": 12.02,
+    "mean_bias_kwh": -38602.87,
+    "max_error_kwh": 159046.42,
+    "sample_count": 12
+  },
+  "benchmark_comparison": [
+    {
+      "Model": "Linear Regression (Harmonic Seasonal)",
+      "MAE (kWh)": 49534.19,
+      "RMSE (kWh)": 66387.0,
+      "R\u00b2 Score": 0.9304,
+      "MAPE (%)": 12.02,
+      "Mean Bias (kWh)": -38602.87,
+      "Max Error (kWh)": 159046.42,
+      "Sample Size": 12
+    },
+    {
+      "Model": "Seasonal Naive (t-12)",
+      "MAE (kWh)": 59140.57,
+      "RMSE (kWh)": 72046.71,
+      "R\u00b2 Score": 0.918,
+      "MAPE (%)": 13.15,
+      "Mean Bias (kWh)": -38602.87,
+      "Max Error (kWh)": 155662.65,
+      "Sample Size": 12
+    },
+    {
+      "Model": "Historical Mean Baseline",
+      "MAE (kWh)": 233952.75,
+      "RMSE (kWh)": 254529.47,
+      "R\u00b2 Score": -0.0235,
+      "MAPE (%)": 67.59,
+      "Mean Bias (kWh)": -38602.87,
+      "Max Error (kWh)": 413806.5,
+      "Sample Size": 12
+    },
+    {
+      "Model": "Linear Regression (Overfit Trend)",
+      "MAE (kWh)": 325033.82,
+      "RMSE (kWh)": 328794.45,
+      "R\u00b2 Score": -0.708,
+      "MAPE (%)": 97.61,
+      "Mean Bias (kWh)": 325033.82,
+      "Max Error (kWh)": 445224.22,
+      "Sample Size": 12
+    }
+  ]
+}

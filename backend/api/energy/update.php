@@ -43,5 +43,5 @@ try {
     Response::error($e->getMessage(), ['validation' => $e->getMessage()], $status);
 } catch (Throwable $e) {
     error_log('[EnerVision API Error] ' . $e->getMessage());
-    Response::error('Failed to update energy record.', ['exception' => $e->getMessage()], 500);
+    Response::error('Failed to update energy record.', ['error_type' => 'InternalServerError'], 500);
 }

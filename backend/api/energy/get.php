@@ -35,5 +35,5 @@ try {
 
 } catch (Throwable $e) {
     error_log('[EnerVision API Error] ' . $e->getMessage());
-    Response::error('Failed to retrieve energy record.', ['exception' => $e->getMessage()], 500);
+    Response::error('Failed to retrieve energy record.', ['error_type' => 'InternalServerError'], 500);
 }

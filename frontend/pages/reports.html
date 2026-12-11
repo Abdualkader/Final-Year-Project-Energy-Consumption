@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="EnerVision — Comparative Energy Reports and Consumption Analytics Placeholder">
-  <title>Reports — EnerVision</title>
+  <meta name="description" content="EnerVision — Comparative Energy Reports, Executive Summaries, and Analytical Exports">
+  <title>Reports & Analytics — EnerVision</title>
   
   <!-- Bootstrap 5 CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
@@ -12,6 +12,28 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <!-- EnerVision Custom Theme CSS -->
   <link rel="stylesheet" href="../css/style.css">
+
+  <style>
+    @media print {
+      .ev-sidebar, .ev-top-navbar, .ev-card-filter, .btn, footer, .modal, .ev-skip-link {
+        display: none !important;
+      }
+      .ev-main-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      .ev-card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -49,29 +71,33 @@
         <a href="predictions.html" class="ev-nav-link">
           <i class="bi bi-graph-up-arrow"></i>
           <span>Predictions</span>
-          <span class="badge bg-warning text-dark ev-nav-badge">Week 11</span>
+          <span class="badge bg-success ev-nav-badge">Integrated</span>
         </a>
         <a href="reports.html" class="ev-nav-link active" aria-current="page">
           <i class="bi bi-file-earmark-bar-graph"></i>
           <span>Reports</span>
-          <span class="badge bg-secondary ev-nav-badge">Week 13</span>
+          <span class="badge bg-success ev-nav-badge">Active</span>
         </a>
 
         <div class="ev-nav-section-title">System</div>
-        <a href="login.html" class="ev-nav-link">
-          <i class="bi bi-person-circle"></i>
-          <span>User Account</span>
+        <a href="#" class="ev-nav-link" data-bs-toggle="modal" data-bs-target="#settingsModal">
+          <i class="bi bi-gear"></i>
+          <span>Settings</span>
+        </a>
+        <a href="login.html" class="ev-nav-link" id="sidebarLogoutLink">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
         </a>
       </nav>
 
       <div class="ev-sidebar-footer">
-        <div class="ev-user-card">
-          <div class="ev-user-avatar" aria-hidden="true">EA</div>
+        <a href="#" class="ev-user-card text-decoration-none" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Click to view preferences">
+          <div class="ev-user-avatar" id="sidebarUserAvatar" aria-hidden="true">EA</div>
           <div class="overflow-hidden">
-            <div class="fw-semibold text-truncate small text-white">Energy Analyst</div>
-            <div class="text-truncate text-muted" style="font-size: 0.75rem;">analyst@enervision.local</div>
+            <div class="fw-semibold text-truncate small text-white" id="sidebarUserName">Energy Analyst</div>
+            <div class="text-truncate text-muted" id="sidebarUserEmail" style="font-size: 0.75rem;">analyst@enervision.local</div>
           </div>
-        </div>
+        </a>
       </div>
     </aside>
 
@@ -94,11 +120,36 @@
 
         <div class="ev-top-actions">
           <div id="evConnectionStatus" role="status" aria-live="polite">
-            <span class="ev-badge ev-badge-secondary"><i class="bi bi-arrow-repeat spin"></i> Connecting...</span>
+            <span class="ev-badge ev-badge-success"><i class="bi bi-check-circle-fill"></i> Connected</span>
           </div>
-          <a href="dashboard.html" class="btn btn-sm btn-ev-outline d-inline-flex align-items-center gap-1">
+          <a href="dashboard.html" class="btn btn-sm btn-ev-outline d-none d-md-inline-flex align-items-center gap-1">
             <i class="bi bi-speedometer2"></i> Dashboard
           </a>
+          <!-- User Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-ev-primary dropdown-toggle d-inline-flex align-items-center gap-1" type="button" id="headerUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle"></i>
+              <span class="d-none d-sm-inline" id="headerUserLabel">Account</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="headerUserDropdown">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-semibold small text-dark" id="dropdownUserName">Energy Analyst</div>
+                <div class="text-muted" id="dropdownUserEmail" style="font-size: 0.75rem;">analyst@enervision.local</div>
+                <span class="badge bg-light text-primary border mt-1" id="dropdownUserRole" style="font-size: 0.7rem;">Role: Analyst</span>
+              </li>
+              <li>
+                <a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                  <i class="bi bi-gear me-2 text-muted"></i> System Settings
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item small text-danger" href="login.html" id="menuLogoutBtn">
+                  <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </header>
 
@@ -107,78 +158,160 @@
 
         <!-- Page Introduction Title Block -->
         <section class="ev-page-intro" aria-labelledby="reportsHeading">
-          <div class="d-flex justify-content-between align-items-md-center flex-column flex-md-row gap-2">
+          <div class="d-flex justify-content-between align-items-md-center flex-column flex-md-row gap-3">
             <div>
-              <h1 id="reportsHeading">Comparative Energy Reports</h1>
-              <p>Comprehensive comparative snapshots and monthly electricity consumption summaries.</p>
+              <h1 id="reportsHeading">Energy Analytics & Comparative Reports</h1>
+              <p class="text-muted mb-0">Generate executive summaries, baseline tariff estimates, and forecast variance audits.</p>
             </div>
-            <div>
-              <span class="badge bg-secondary text-white px-3 py-2 fs-6">
-                <i class="bi bi-calendar-check me-1"></i> Scheduled: Week 13
-              </span>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-ev-outline" id="btnPrintReport" title="Print or save as PDF">
+                <i class="bi bi-printer me-1"></i> Print / PDF
+              </button>
+              <button class="btn btn-ev-outline" id="btnExportReportCsv" title="Export report data as CSV">
+                <i class="bi bi-download me-1"></i> Export CSV
+              </button>
+              <button class="btn btn-ev-primary" id="btnOpenSaveModal" data-bs-toggle="modal" data-bs-target="#saveReportModal">
+                <i class="bi bi-bookmark-check me-1"></i> Save Report
+              </button>
             </div>
           </div>
         </section>
 
-        <!-- Main State Notice Box -->
-        <div class="ev-card mb-4">
-          <div class="ev-card-body p-4 text-center">
-            <div class="ev-state-icon empty mx-auto mb-3" aria-hidden="true">
-              <i class="bi bi-file-earmark-text"></i>
+        <!-- Alert Notification Area -->
+        <div id="reportAlertContainer" aria-live="polite"></div>
+
+        <!-- 1. Report Configuration & Generator Filter Form -->
+        <div class="ev-card mb-4 ev-card-filter">
+          <div class="ev-card-header d-flex justify-content-between align-items-center">
+            <h2 class="ev-card-title fs-6 fw-bold mb-0">
+              <i class="bi bi-sliders text-primary me-2"></i> Report Generator & Scope Controls
+            </h2>
+          </div>
+          <div class="ev-card-body p-3">
+            <form id="reportFilterForm" class="row g-3 align-items-end">
+              <!-- Report Type Selection -->
+              <div class="col-12 col-md-4">
+                <label for="reportTypeSelect" class="form-label small fw-semibold">Report Analysis Mode</label>
+                <select id="reportTypeSelect" class="form-select">
+                  <option value="monthly_summary" selected>Monthly Consumption Summary (Historical Observations)</option>
+                  <option value="prediction_comparison">Historical Baseline vs. ML Forecast Variance Analysis</option>
+                </select>
+              </div>
+
+              <!-- Date Range Filters for Monthly Summary -->
+              <div class="col-12 col-md-5" id="reportDateRangeGroup">
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label for="reportStartDate" class="form-label small fw-semibold">From Month</label>
+                    <input type="date" id="reportStartDate" class="form-control" value="2016-01-01" min="2016-01-01" max="2017-12-01">
+                  </div>
+                  <div class="col-6">
+                    <label for="reportEndDate" class="form-label small fw-semibold">To Month</label>
+                    <input type="date" id="reportEndDate" class="form-control" value="2017-12-01" min="2016-01-01" max="2017-12-01">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Target Forecast Year (for Prediction Comparison) -->
+              <div class="col-12 col-md-3 d-none" id="reportPredYearGroup">
+                <label for="reportPredYear" class="form-label small fw-semibold">Forecast Year to Compare</label>
+                <select id="reportPredYear" class="form-select">
+                  <option value="2018" selected>2018 Forecast (vs. 2017 Actual Baseline)</option>
+                </select>
+              </div>
+
+              <!-- Commercial Tariff Rate ($/kWh) -->
+              <div class="col-12 col-md-2" id="reportTariffGroup">
+                <label for="reportTariff" class="form-label small fw-semibold">Tariff ($/kWh)</label>
+                <input type="number" id="reportTariff" class="form-control" value="0.12" step="0.01" min="0.01">
+              </div>
+
+              <!-- Submit Button -->
+              <div class="col-12 col-md-1">
+                <button type="submit" class="btn btn-ev-primary w-100" id="btnGenerateReport" title="Compile report">
+                  <i class="bi bi-play-fill me-1"></i> Run
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- 2. Active Rendered Report Display -->
+        <div class="ev-card mb-4" id="renderedReportCard">
+          <div class="ev-card-header d-flex justify-content-between align-items-center flex-wrap gap-2 pb-3 border-bottom">
+            <div>
+              <h2 class="ev-card-title fs-5 fw-bold mb-1 text-dark" id="renderedReportTitle">
+                Monthly Energy Consumption Summary
+              </h2>
+              <div id="renderedReportMeta" class="d-flex align-items-center gap-2"></div>
             </div>
-            <h2 class="fs-4 fw-bold text-dark mb-2">Reporting Module Scheduled for Week 13</h2>
-            <p class="text-muted max-w-600 mx-auto mb-4" style="max-width: 620px;">
-              The reporting service will synthesize historical baseline records with machine-learning generated forecasts to produce comparative printable summaries, seasonal trend comparisons, and PDF/CSV exports.
-            </p>
-            <div class="d-flex justify-content-center gap-2">
-              <a href="energy-data.html" class="btn btn-ev-outline">
-                <i class="bi bi-database me-1"></i> Browse Historical Data
-              </a>
-              <a href="dashboard.html" class="btn btn-ev-primary">
-                <i class="bi bi-speedometer2 me-1"></i> Return to Dashboard
-              </a>
+            <span class="badge bg-light text-dark border px-3 py-2">
+              <i class="bi bi-shield-check text-success me-1"></i> Audited Dataset
+            </span>
+          </div>
+
+          <div class="ev-card-body p-4">
+            <!-- 4 Executive KPI Cards -->
+            <div class="row g-3 mb-4" id="reportKpiRow">
+              <!-- Populated dynamically by ReportController -->
+            </div>
+
+            <!-- Visualization Canvas -->
+            <div class="ev-card mb-4 bg-light p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="fs-6 fw-bold mb-0 text-dark">
+                  <i class="bi bi-graph-up text-primary me-2"></i> Comparative Trend Visualizer
+                </h3>
+                <span class="small text-muted">Primary Electricity Meter (kWh)</span>
+              </div>
+              <div style="position: relative; height: 320px; width: 100%;">
+                <canvas id="reportChartCanvas"></canvas>
+              </div>
+            </div>
+
+            <!-- Granular Data Table -->
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light" id="reportTableHead">
+                  <!-- Populated dynamically -->
+                </thead>
+                <tbody id="reportTableBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
 
-        <!-- Planned Report Capabilities -->
-        <div class="row g-4">
-          <div class="col-12 col-md-4">
-            <div class="ev-card h-100 mb-0">
-              <div class="ev-card-header">
-                <h3 class="ev-card-title fs-6">
-                  <i class="bi bi-bar-chart text-primary me-2"></i> Monthly Summary Report
-                </h3>
-              </div>
-              <div class="ev-card-body small text-muted">
-                Aggregates total monthly consumption, peak kW load, mean daily load, and comparison against same-month previous year.
-              </div>
-            </div>
+        <!-- 3. Saved Reports Archive -->
+        <div class="ev-card mb-4">
+          <div class="ev-card-header d-flex justify-content-between align-items-center">
+            <h2 class="ev-card-title fs-6 fw-bold mb-0">
+              <i class="bi bi-archive text-primary me-2"></i> Saved Report Snapshots (MySQL Database)
+            </h2>
+            <button class="btn btn-sm btn-ev-outline" id="btnRefreshSavedReports">
+              <i class="bi bi-arrow-repeat me-1"></i> Refresh
+            </button>
           </div>
-
-          <div class="col-12 col-md-4">
-            <div class="ev-card h-100 mb-0">
-              <div class="ev-card-header">
-                <h3 class="ev-card-title fs-6">
-                  <i class="bi bi-diagram-3 text-primary me-2"></i> Historical vs. Predicted
-                </h3>
-              </div>
-              <div class="ev-card-body small text-muted">
-                Side-by-side variance analysis comparing actual meter recordings against ML regression predictions.
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-4">
-            <div class="ev-card h-100 mb-0">
-              <div class="ev-card-header">
-                <h3 class="ev-card-title fs-6">
-                  <i class="bi bi-download text-primary me-2"></i> Structured Exports
-                </h3>
-              </div>
-              <div class="ev-card-body small text-muted">
-                Export options for filtered records in CSV and structured report format for facility energy audits.
-              </div>
+          <div class="ev-card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Report Title</th>
+                    <th>Type</th>
+                    <th>Date Window</th>
+                    <th>Generated By</th>
+                    <th>Created At</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="savedReportsTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center py-3 text-muted">Loading saved reports...</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -198,9 +331,76 @@
     </div>
   </div>
 
-  <!-- Bootstrap 5 Bundle JS -->
+  <!-- Save Report Modal -->
+  <div class="modal fade" id="saveReportModal" tabindex="-1" aria-labelledby="saveReportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-6 fw-bold" id="saveReportModalLabel">
+            <i class="bi bi-bookmark-plus text-primary me-2"></i> Save Report Snapshot
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label for="saveReportTitle" class="form-label small fw-semibold">Report Title / Caption</label>
+            <input type="text" id="saveReportTitle" class="form-control" placeholder="e.g. Q4 Executive Energy Briefing 2017" value="Executive Energy Consumption Summary">
+            <div class="form-text small">This snapshot will be permanently indexed in the MySQL reports registry.</div>
+          </div>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-sm btn-ev-outline" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-sm btn-ev-primary" id="btnSaveReportSubmit">
+            <i class="bi bi-save me-1"></i> Save to Database
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable System Settings Modal -->
+  <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-6 fw-bold" id="settingsModalLabel">
+            <i class="bi bi-gear-fill text-primary me-2"></i> System Settings & Preferences
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="settingsSaveFeedback" class="alert alert-success d-none py-2 px-3 small d-flex align-items-center mb-3">
+            <i class="bi bi-check-circle-fill me-2"></i> Preferences saved successfully!
+          </div>
+          <form id="settingsForm">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Target Facility</label>
+              <input type="text" class="form-control" value="Hog_office_Betsy (Commercial Office)" readonly disabled>
+            </div>
+            <div class="mb-3">
+              <label for="settingEnergyUnit" class="form-label small fw-semibold">Display Consumption Unit</label>
+              <select id="settingEnergyUnit" class="form-select">
+                <option value="kwh">Kilowatt-Hours (kWh) — Standard</option>
+                <option value="mwh">Megawatt-Hours (MWh)</option>
+              </select>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-sm btn-ev-outline" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-sm btn-ev-primary" id="btnSaveSettings">
+            <i class="bi bi-save me-1"></i> Save Preferences
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/reports.js"></script>
 </body>
 </html>

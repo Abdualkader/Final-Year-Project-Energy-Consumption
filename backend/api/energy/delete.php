@@ -42,5 +42,5 @@ try {
     Response::error($e->getMessage(), ['id' => $e->getMessage()], 404);
 } catch (Throwable $e) {
     error_log('[EnerVision API Error] ' . $e->getMessage());
-    Response::error('Failed to delete energy record.', ['exception' => $e->getMessage()], 500);
+    Response::error('Failed to delete energy record.', ['error_type' => 'InternalServerError'], 500);
 }

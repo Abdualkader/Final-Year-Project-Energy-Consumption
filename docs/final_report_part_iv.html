@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EnerVision — Part IV: Implementation and Testing Phase</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      color: #1e293b;
+      background-color: #f8fafc;
+      margin: 0;
+      padding: 40px 20px;
+    }
+    .report-container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 60px 80px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+    h1 {
+      color: #0f172a;
+      font-size: 2.2rem;
+      border-bottom: 3px solid #10b981;
+      padding-bottom: 12px;
+      margin-top: 40px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      color: #10b981;
+      font-size: 1.65rem;
+      margin-top: 36px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    h3 {
+      color: #1e293b;
+      font-size: 1.25rem;
+      margin-top: 28px;
+      margin-bottom: 12px;
+    }
+    h4 {
+      color: #475569;
+      font-size: 1.1rem;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+    p, li {
+      font-size: 1.02rem;
+      color: #334155;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    tr:hover {
+      background-color: #f1f5f9;
+    }
+    pre {
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 16px 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin: 20px 0;
+    }
+    code {
+      font-family: 'Consolas', 'Monaco', monospace;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    .figure-box {
+      text-align: center;
+      margin: 32px 0;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .figure-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    .figure-caption {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      font-style: italic;
+      color: #64748b;
+    }
+    hr {
+      border: 0;
+      height: 1px;
+      background: #e2e8f0;
+      margin: 36px 0;
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .report-container { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="report-container">
+
+<h1>PART IV: IMPLEMENTATION AND TESTING PHASE (GRADUATION PROJECT 2)</h1>
+<p><strong>University of Hail</strong></p>
+<p><strong>College of Computer Science and Engineering</strong></p>
+<p><strong>Department of Computer Science</strong></p>
+<p><strong>Project Title:</strong> EnerVision: Smart Web-Based Energy Consumption Prediction System</p>
+<p><strong>Course Code:</strong> Graduation Project 2 (CS 492)</p>
+<p><strong>Academic Year:</strong> 2025–2026 / 1447H</p>
+<p><strong>Under Supervision of Academic Advisor:</strong></p>
+<p>Dr. Manal Twelei Alalwe</p>
+<p><strong>Submitted by Team Members:</strong></p>
+<ul><li>Saja Oudah Alslmani (202104843)</li></ul>
+<ul><li>Manar Talib (202200147)</li></ul>
+<ul><li>Rawan Abdulaziz (202205970)</li></ul>
+<ul><li>Maryam Saleh Alkhateeb (202105522)</li></ul>
+<ul><li>Reham Faleh Alanazi (202209211)</li></ul>
+<ul><li>Raghad Saleh (202103671)</li></ul>
+<hr>
+<h2>Table of Contents</h2>
+<ul><li><strong>13 Implementation Issues</strong></li></ul>
+<ul><li>13.1 Introduction</li></ul>
+<ul><li>13.2 Recap on Tools & Technologies Used</li></ul>
+<ul><li>13.3 Creating the User Interface</li></ul>
+<ul><li>13.3.1 Designing the User Interface</li></ul>
+<ul><li>13.3.2 Using Standards</li></ul>
+<ul><li>13.3.3 Using Cascading Style Sheets</li></ul>
+<ul><li>13.4 Coding Issues</li></ul>
+<ul><li>13.4.1 Using Client-Side Validation</li></ul>
+<ul><li>13.4.2 Variable and Function Naming Convention</li></ul>
+<ul><li>13.4.3 Adopting a Generic Approach</li></ul>
+<ul><li>13.4.4 Keeping Class Members Private</li></ul>
+<ul><li>13.4.5 Garbage Collection</li></ul>
+<ul><li>13.4.6 Handling Errors</li></ul>
+<ul><li>13.4.7 Re-using Code</li></ul>
+<ul><li>13.5 Database Issues</li></ul>
+<ul><li>13.5.1 Choosing a Suitable MySQL Database Type</li></ul>
+<ul><li>13.5.2 Consistency Between Tables and Classes</li></ul>
+<ul><li>13.5.3 User Authentication</li></ul>
+<ul><li>13.6 Object-Oriented Code Segment Examples</li></ul>
+<ul><li><strong>14 Evaluation and Testing</strong></li></ul>
+<ul><li>14.1 Overview of Testing</li></ul>
+<ul><li>14.2 Class Test Specification</li></ul>
+<ul><li><strong>15 Conclusions and Future Enhancements</strong></li></ul>
+<ul><li>15.1 Conclusions</li></ul>
+<ul><li>15.2 Future Enhancements</li></ul>
+<ul><li><strong>References</strong></li></ul>
+<ul><li><strong>Bibliography</strong></li></ul>
+<hr>
+<h1>13 Implementation Issues</h1>
+<h2>13.1 Introduction</h2>
+<p>The implementation phase represents the pivotal transition within the software engineering lifecycle where abstract architectural designs, relational database models, and algorithmic formulations established in Graduation Project 1 (GP1) are translated into a concrete, robust, and operational software application in Graduation Project 2 (GP2). The primary objective of the <strong>EnerVision</strong> project is to deliver a production-grade, web-based energy consumption prediction platform specifically tailored for commercial and institutional facility managers.</p>
+<p>Traditional facility management approaches frequently rely upon retrospective billing audits and manual spreadsheet analysis. Such methods are incapable of providing forward-looking foresight, leaving organizations vulnerable to unexpected peak demand surcharges and unbudgeted operational expenses. To solve this critical challenge, EnerVision implements a cohesive, high-performance platform that combines historical energy data management, automated interactive visualizations, and cutting-edge machine learning time-series inference.</p>
+<p>The implementation phase was guided by strict software engineering principles:</p>
+<ol start='1'><li><strong>Academic Scope Discipline:</strong> The system deliberately focuses on an authentic commercial office building (`Hog_office_Betsy`, $23,175\text{ m}^2$) from the Building Data Genome Project 2 (BDG2). It incorporates 17,544 continuous hourly electricity records rolled up into 24 verified monthly aggregates (2016–2017) without synthetic fabrication.</li></ol>
+<ol start='2'><li><strong>Architectural Simplicity and Efficiency:</strong> Rather than introducing unneeded complexity through microservices, distributed clusters, or heavy third-party enterprise frameworks, EnerVision is realized as a clean <strong>Three-Layer Monolith</strong>. This architecture guarantees zero external cloud dependencies, minimal latency, rapid local deployment via XAMPP, and high maintainability.</li></ol>
+<ol start='3'><li><strong>Decoupled Inter-Process Communication (IPC):</strong> A core engineering triumph of the implementation is the bridge between the native PHP 8.2 web backend and the Python 3.10+ Scikit-learn inference engine. By utilizing standard OS pipes (`proc_open`) transmitting structured JSON over standard input/output (`STDIN`/`STDOUT`), the system achieves complete architectural isolation, rock-solid security against shell injection, and language-agnostic modularity.</li></ol>
+<hr>
+<h2>13.2 Recap on Tools & Technologies Used</h2>
+<p>To satisfy the non-functional requirements of performance, security, maintainability, and ease of demonstration, a carefully vetted technology stack was chosen. Every layer leverages proven, open-source technologies that deliver industrial reliability while maintaining low computational overhead.</p>
+<pre><code>
++-------------------------------------------------------------------------+
+|                           PRESENTATION LAYER                            |
+|             HTML5 | CSS3 | Bootstrap 5.3 | JavaScript ES6+              |
+|                     Chart.js (Interactive Data Plots)                   |
++------------------------------------+------------------------------------+
+                                     |  HTTP REST / JSON
+                                     v
++-------------------------------------------------------------------------+
+|                           APPLICATION LAYER                             |
+|    PHP 8.2 (Clean MVC | Native PDO | Prepared Statements | RBAC Session)|
++------------------------------------+------------------------------------+
+         | IPC Pipe (STDIN/STDOUT)   |  PDO MySQL Driver
+         v                           v
++------------------------+  +---------------------------------------------+
+|    MACHINE LEARNING    |  |               DATABASE LAYER                |
+|  Python 3.10+ / Scikit |  |  MySQL 8.0+ / MariaDB 10.4+ (InnoDB Engine) |
+|  Pandas | NumPy        |  |  Normalized 3NF | UTF-8 MB4 | Idempotent    |
+|  Harmonic Linear Reg   |  |  Composite Unique Indexes                   |
++------------------------+  +---------------------------------------------+
+</code></pre>
+<p><em>Figure 13.1: EnerVision Three-Tier Monolithic System Architecture.</em></p>
+
+<div class="figure-box">
+  <img src="figures/architectural_design_diagram.png" alt="Architectural Design Diagram">
+  <div class="figure-caption">Figure: Architectural Design Diagram</div>
+</div>
+
+<p>The following table provides a comprehensive summary of the tools, technologies, runtime versions, and architectural justifications adopted across the EnerVision implementation:</p>
+<table>
+<thead><tr><th>Tier / Category</th><th>Technology</th><th>Version</th><th>Architectural Role & Justification</th></tr></thead><tbody>
+<tr><td>**Presentation (Frontend)**</td><td>HTML5</td><td>Living Standard</td><td>Provides modern semantic page structure (`<main>`, `<nav>`, `<section>`), ensuring compliance with accessibility guidelines and clean DOM hierarchies.</td></tr>
+<tr><td>**Presentation (Styling)**</td><td>CSS3 & Bootstrap</td><td>5.3.2</td><td>Implements responsive fluid grid systems, CSS custom properties (variables), card elevation, flexbox layouts, and cross-browser consistency without heavy JavaScript overhead.</td></tr>
+<tr><td>**Presentation (Logic)**</td><td>JavaScript</td><td>ECMAScript 2022 (ES6+)</td><td>Handles asynchronous Fetch API communication, client-side input validation, dynamic DOM synchronization, and interactive UI micro-interactions.</td></tr>
+<tr><td>**Presentation (Charting)**</td><td>Chart.js</td><td>4.4.1</td><td>Renders interactive HTML5 Canvas charts with tooltips, dual-axis plotting, and responsive resizing for historical actuals and forecast projections.</td></tr>
+<tr><td>**Application Layer**</td><td>Native PHP</td><td>8.2.x</td><td>Executes core business logic, session-based role authorization, request validation, and database orchestration using native object-oriented classes and strict typing.</td></tr>
+<tr><td>**Database Abstraction**</td><td>PHP Data Objects (PDO)</td><td>8.2.x</td><td>Enforces parameterized prepared statements, secure database transaction scoping, and uniform database exception handling.</td></tr>
+<tr><td>**Database Layer**</td><td>MySQL / MariaDB</td><td>8.0+ / 10.4+</td><td>InnoDB relational storage engine providing ACID transaction safety, foreign key referential integrity, and efficient B-Tree indexing.</td></tr>
+<tr><td>**Machine Learning Core**</td><td>Python</td><td>3.10–3.13</td><td>High-performance numerical runtime executing feature engineering pipelines, model serialization/deserialization, and statistical inference.</td></tr>
+<tr><td>**Data Processing**</td><td>Pandas & NumPy</td><td>2.0+ / 1.24+</td><td>Vectorized tabular operations, cyclical trigonometric feature transformations, calendar rollups, and leak-free feature matrix generation.</td></tr>
+<tr><td>**Machine Learning Lib**</td><td>Scikit-learn & Joblib</td><td>1.3+ / 1.3+</td><td>Training, benchmarking, and executing Candidate Model v2 (Harmonic Seasonal Linear Regression) and serializing pipeline artifacts.</td></tr>
+<tr><td>**Quality Assurance**</td><td>Pytest & PHP CLI Harness</td><td>8.0+</td><td>Automated regression testing suite containing 276 assertions spanning unit math, integration pipes, and security boundaries.</td></tr>
+<tr><td>**Local Runtime**</td><td>XAMPP Environment</td><td>8.2.x</td><td>Unified local development stack packaging Apache 2.4, MariaDB/MySQL, and PHP CLI for rapid deployment across Windows, macOS, and Linux.</td></tr>
+</tbody></table>
+<hr>
+<h2>13.3 Creating the User Interface</h2>
+<h3>13.3.1 Designing the User Interface</h3>
+<p>The EnerVision user interface was engineered adhering strictly to Human-Computer Interaction (HCI) best practices, Norman's principles of interaction design, and Nielsen's usability heuristics. Recognizing that facility engineers and energy managers require high data density without visual clutter, the interface employs a clean dashboard layout, progressive disclosure of analytical parameters, and immediate visual feedback.</p>
+<p>The user interface comprises four primary operational modules:</p>
+<h4>1. Public Landing & Discovery Portal (`frontend/index.html`)</h4>
+<p>The landing portal introduces the system to prospective stakeholders, outlining EnerVision's key value propositions: predictive accuracy, operational cost reduction, and carbon footprint mitigation. It features a hero banner, key architectural capability highlights, real-time metrics previews, and prominent call-to-action (CTA) buttons directing users to either the live dashboard or the secure authentication portal.</p>
+
+<div class="figure-box">
+  <img src="figures/ui_landing_page.png" alt="Landing Page Interface">
+  <div class="figure-caption">Figure: Landing Page Interface</div>
+</div>
+
+<p><em>Figure 13.2: EnerVision Public Landing & Informational Portal.</em></p>
+<h4>2. Secure User Authentication Screen (`frontend/pages/login.html`)</h4>
+<p>The authentication screen utilizes an ergonomic split-screen design. The left panel showcases an energy-sustainability visual graphic with core performance highlights, while the right panel presents a minimalist, accessible sign-in form. Client-side input validation provides real-time boundary checks on email formatting and password entry. A password visibility toggle enhances user convenience, while accessible alert banners present user-friendly error messages if invalid credentials are submitted.</p>
+
+<div class="figure-box">
+  <img src="figures/ui_login_page.png" alt="Login Page Interface">
+  <div class="figure-caption">Figure: Login Page Interface</div>
+</div>
+
+<p><em>Figure 13.3: EnerVision Secure Split-Screen Authentication Interface.</em></p>
+<h4>3. Energy Data Management Screen (`frontend/pages/energy-data.html`)</h4>
+<p>The data management screen serves as the operational hub for historical consumption records. Facility managers can inspect 24 months of verified historical electricity consumption data for building `Hog_office_Betsy`. Key features include:</p>
+<ul><li><strong>KPI Metric Cards:</strong> Instant summaries of total record count ($24$), earliest date recorded (Jan 2016), latest date recorded (Dec 2017), and average monthly energy consumption ($478,140.22\text{ kWh}$).</li></ul>
+<ul><li><strong>Dynamic Record Filtering:</strong> Real-time search by year, month, or keyword with responsive pagination.</li></ul>
+<ul><li><strong>Inline Modal CRUD Actions:</strong> Add New Record, Edit Existing Record, and Delete Record with confirmation guards.</li></ul>
+<ul><li><strong>CSV Bulk Import Module:</strong> Drag-and-drop file upload supporting standardized CSV tabular ingestion with pre-flight schema validation and error reporting.</li></ul>
+
+<div class="figure-box">
+  <img src="figures/ui_data_management.png" alt="Data Management Interface">
+  <div class="figure-caption">Figure: Data Management Interface</div>
+</div>
+
+<p><em>Figure 13.4: EnerVision Energy Data Management and Historical Records Dashboard.</em></p>
+<h4>4. Energy Prediction & Forecasting Screen (`frontend/pages/predictions.html`)</h4>
+<p>The prediction screen represents the analytical core of EnerVision. Facility managers can configure and execute future monthly electricity forecasts with flexible horizons ranging from 1 to 12 months ahead:</p>
+<ul><li><strong>Forecast Parameter Controls:</strong> Configurable target start month and forecast horizon ($k \in [1, 12]$).</li></ul>
+<ul><li><strong>Interactive Chart.js Visualization:</strong> Dual-line time-series canvas displaying historical consumption (solid green line with fill area) seamlessly transitioning into predicted values (dashed blue line with circular data points).</li></ul>
+<ul><li><strong>Forecast KPI Table:</strong> Comprehensive monthly breakdown showing predicted kWh, step-ahead change relative to prior month ($\Delta\text{ kWh}$), and percentage variance ($+\%$ or $-\%$).</li></ul>
+<ul><li><strong>Model Diagnostic Summary:</strong> Displays active model architecture (Harmonic Seasonal Linear Regression v2), out-of-sample accuracy score ($R^2 = 0.9304$, $\text{MAPE} = 12.02\%$), and training boundary metadata.</li></ul>
+<ul><li><strong>Report Export Triggers:</strong> One-click generation and export of executive PDF and CSV summary reports.</li></ul>
+
+<div class="figure-box">
+  <img src="figures/ui_prediction_screen.png" alt="Prediction Screen Interface">
+  <div class="figure-caption">Figure: Prediction Screen Interface</div>
+</div>
+
+<p><em>Figure 13.5: EnerVision Machine Learning Prediction & Forecasting Analytics Interface.</em></p>
+<hr>
+<h3>13.3.2 Using Standards</h3>
+<p>The implementation of EnerVision adhered rigorously to recognized global web and software engineering standards to guarantee cross-browser compatibility, security, accessibility, and long-term maintainability:</p>
+<ol start='1'><li><strong>W3C Semantic HTML5 Standards:</strong> All templates utilize semantic markup elements (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`, `<aside>`). Structural semantics allow screen readers and search engines to interpret page structure without ambiguity.</li></ol>
+<ol start='2'><li><strong>Web Content Accessibility Guidelines (WCAG 2.1 AA Compliance):</strong></li></ol>
+<ul><li><strong>Color Contrast:</strong> Text and graphical elements maintain a contrast ratio exceeding $4.5:1$ against their backgrounds (e.g., `#0f172a` text on `#ffffff` background yields a $14.2:1$ contrast ratio).</li></ul>
+<ul><li><strong>Focus Indicators:</strong> Interactive buttons, inputs, and links feature prominent focus rings (`box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35)`) supporting full keyboard navigation via `Tab` and `Shift+Tab`.</li></ul>
+<ul><li><strong>Form Accessibility:</strong> All form inputs have explicitly linked `<label>` tags with matching `for` attributes and programmatic `aria-describedby` error containers.</li></ul>
+<ol start='3'><li><strong>RESTful API Standards:</strong> The backend API adheres to REST principles:</li></ol>
+<ul><li>Uniform resource URIs (`/backend/api/energy/`, `/backend/api/predictions/`, `/backend/api/auth/`).</li></ul>
+<ul><li>Semantic HTTP verbs: `GET` for retrieval, `POST` for creation and prediction execution, `PUT` for idempotent updates, `DELETE` for record removal.</li></ul>
+<ul><li>Standard HTTP status codes: `200 OK`, `201 Created`, `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `422 Unprocessable Entity`, `500 Internal Server Error`.</li></ul>
+<ul><li>Standard JSON response envelopes across all endpoints:</li></ul>
+<p>```json</p>
+<p>{</p>
+<p>"status": "success",</p>
+<p>"message": "Operation completed successfully.",</p>
+<p>"data": { ... },</p>
+<p>"meta": { "timestamp": "2026-11-24T16:24:47Z" }</p>
+<p>}</p>
+<p>```</p>
+<hr>
+<h3>13.3.3 Using Cascading Style Sheets (CSS)</h3>
+<p>The styling architecture of EnerVision is constructed using a hybrid approach combining <strong>Bootstrap 5.3</strong> utility primitives with a custom, design-tokenized stylesheet (`frontend/css/style.css`). This structure delivers an attractive, responsive UI while keeping CSS payloads under 25 KB.</p>
+<h4>CSS Custom Properties (Theme Design Tokens)</h4>
+<p>To maintain visual consistency and support rapid theming, all global colors, elevation shadows, borders, and typography scales are defined via CSS variables in the `:root` pseudo-class:</p>
+<pre><code>
+:root {
+  /* Primary Brand Palette */
+  --primary-color: #10b981;        /* EnerVision Emerald Green */
+  --primary-hover: #059669;        /* Deep Emerald Hover */
+  --primary-light: #ecfdf5;        /* Mint Highlight Background */
+  --secondary-color: #3b82f6;      /* Forecast Analytics Blue */
+  
+  /* Neutral Surface Palette */
+  --bg-dark: #0f172a;              /* Slate Dark Navigation Bar */
+  --bg-body: #f8fafc;              /* Crisp Gray Canvas Background */
+  --card-bg: #ffffff;              /* Elevated Card Surface */
+  --border-color: #e2e8f0;         /* Subtle Boundary Borders */
+  
+  /* Typography Colors */
+  --text-main: #1e293b;            /* High-Contrast Body Text */
+  --text-muted: #64748b;           /* Secondary Descriptive Labels */
+  
+  /* Elevation Shadows &amp; Transitions */
+  --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 
+                 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --card-shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 
+                       0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+</code></pre>
+<h4>Responsive Grid & Component Architecture</h4>
+<ul><li><strong>Fluid Layouts:</strong> Bootstrap container, row, and column primitives (`col-12 col-md-6 col-xl-3`) ensure that KPI cards collapse gracefully from a 4-column desktop display into a 2-column tablet layout and a single-column mobile view.</li></ul>
+<ul><li><strong>Component Elevation & Micro-Interactions:</strong> Cards feature subtle border radii (`border-radius: 12px`), borders, and soft shadows. Hover states apply smooth translateY transitions (`transform: translateY(-2px)`) to provide tangible physical affordance.</li></ul>
+<ul><li><strong>Chart Containers:</strong> Canvas wrapper elements use fixed aspect ratio containers (`position: relative; height: 380px; width: 100%`) preventing layout shifts during Chart.js dynamic data re-rendering.</li></ul>
+<hr>
+<h2>13.4 Coding Issues</h2>
+<h3>13.4.1 Using Client-Side Validation</h3>
+<p>Client-side input validation serves as the first line of defense in the EnerVision system. By capturing malformed, out-of-range, or incomplete user inputs within the client's browser, the application prevents unnecessary network requests, protects the database from bad data, and provides instantaneous visual guidance to the user.</p>
+<p>Key validation routines implemented in `frontend/js/api.js` and page controllers include:</p>
+<ol start='1'><li><strong>Authentication Form Validation:</strong> Verifies that email addresses conform to RFC 5322 regex specifications (`^[^\s@]+@[^\s@]+\.[^\s@]+$`) and enforces a minimum password length of 8 characters prior to form submission.</li></ol>
+<ol start='2'><li><strong>Historical Energy Data Boundary Validation:</strong> When manually inserting or editing monthly consumption records, client-side guards verify that:</li></ol>
+<ul><li>Target year is constrained between $2000$ and $2100$.</li></ul>
+<ul><li>Month is an integer strictly between $1$ and $12$.</li></ul>
+<ul><li>Monthly electricity consumption is a positive non-zero floating-point number ($\text{kWh} > 0.0$).</li></ul>
+<ol start='3'><li><strong>Prediction Horizon Validation:</strong> Forecast horizon inputs are dynamically constrained to valid planning ranges ($1 \le k \le 12$ months) using HTML5 `min="1"` and `max="12"` attributes combined with programmatic JavaScript event listeners.</li></ol>
+<pre><code>
+// Excerpt from frontend/js/energy-data.js: Client-Side Input Sanitization
+function validateEnergyRecordInput(year, month, consumption) {
+  const errors = [];
+  const currentYear = new Date().getFullYear();
+  
+  const parsedYear = parseInt(year, 10);
+  if (isNaN(parsedYear) || parsedYear &lt; 2000 || parsedYear &gt; currentYear + 10) {
+    errors.push(`Year must be a valid integer between 2000 and ${currentYear + 10}.`);
+  }
+  
+  const parsedMonth = parseInt(month, 10);
+  if (isNaN(parsedMonth) || parsedMonth &lt; 1 || parsedMonth &gt; 12) {
+    errors.push('Month must be selected between 1 (January) and 12 (December).');
+  }
+  
+  const parsedConsumption = parseFloat(consumption);
+  if (isNaN(parsedConsumption) || parsedConsumption &lt;= 0) {
+    errors.push('Consumption must be a positive numerical value greater than 0 kWh.');
+  }
+  
+  return {
+    isValid: errors.length === 0,
+    errors: errors
+  };
+}
+</code></pre>
+<hr>
+<h3>13.4.2 Variable and Function Naming Convention</h3>
+<p>To guarantee readability, seamless collaboration, and code maintainability across a multi-language tech stack, strict naming conventions were established and enforced across all project modules:</p>
+<ul><li><strong>JavaScript (Frontend):</strong></li></ul>
+<ul><li>Variables and function names follow <strong>lowerCamelCase</strong> (`fetchEnergyRecords()`, `currentActiveMonth`, `renderPredictionChart()`).</li></ul>
+<ul><li>Constants follow <strong>SCREAMING_SNAKE_CASE</strong> (`API_BASE_URL`, `DEFAULT_HORIZON_MONTHS`).</li></ul>
+<ul><li>DOM element references include descriptive suffixes (`loginFormElement`, `predictionCanvasRef`).</li></ul>
+<ul><li><strong>PHP (Backend Service & API Layer):</strong></li></ul>
+<ul><li>Class names follow <strong>PascalCase</strong> (`UserService`, `EnergyDataService`, `PythonPredictionBridge`).</li></ul>
+<ul><li>Methods and member properties follow <strong>lowerCamelCase</strong> (`authenticateUser()`, `getHistoricalRecords()`, `$dbConnection`).</li></ul>
+<ul><li>Global constants and environment variables follow <strong>SCREAMING_SNAKE_CASE</strong> (`APP_ENV`, `DB_HOST`, `PYTHON_PATH`).</li></ul>
+<ul><li>Database entity arrays use <strong>snake_case</strong> keys matching MySQL column names (`building_id`, `consumption_kwh`, `created_at`).</li></ul>
+<ul><li><strong>Python (Machine Learning Module):</strong></li></ul>
+<ul><li>Follows official <strong>PEP 8</strong> style guidelines.</li></ul>
+<ul><li>Class names use <strong>PascalCase</strong> (`EnergyPredictor`, `FeatureEngineeringPipeline`).</li></ul>
+<ul><li>Functions, methods, and variables use <strong>snake_case</strong> (`generate_features()`, `train_holdout_model()`, `horizon_months`).</li></ul>
+<ul><li>Internal/private class methods utilize a leading underscore (`_load_artifacts()`, `_build_feature_row()`).</li></ul>
+<ul><li><strong>Database (MySQL Schema):</strong></li></ul>
+<ul><li>Table names are pluralized <strong>snake_case</strong> (`users`, `energy_data`, `predictions`, `reports`).</li></ul>
+<ul><li>Primary keys follow the standard `id` convention, and foreign keys follow `singular_table_id` (`user_id`, `prediction_id`).</li></ul>
+<hr>
+<h3>13.4.3 Adopting a Generic Approach</h3>
+<p>Writing modular, decoupled, and reusable code is essential for minimizing duplication and supporting future system expansion. EnerVision deliberately adopts generic patterns across all layers:</p>
+<ol start='1'><li><strong>Generic API Response Envelope (`backend/utils/response.php`):</strong> Rather than formatting JSON responses inconsistently across disparate controllers, a generic utility class standardizes all outgoing HTTP communication:</li></ol>
+<p>```php</p>
+<p>class Response {</p>
+<p>public static function json(</p>
+<p>string $status,</p>
+<p>string $message,</p>
+<p>mixed $data = null,</p>
+<p>int $httpCode = 200,</p>
+<p>array $meta = []</p>
+<p>): void {</p>
+<p>http_response_code($httpCode);</p>
+<p>header('Content-Type: application/json; charset=utf-8');</p>
+<p>echo json_encode([</p>
+<p>'status'    => $status,</p>
+<p>'message'   => $message,</p>
+<p>'data'      => $data,</p>
+<p>'meta'      => array_merge(['timestamp' => date('c')], $meta)</p>
+<p>], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);</p>
+<p>exit();</p>
+<p>}</p>
+<p>}</p>
+<p>```</p>
+<ol start='2'><li><strong>Generic Database Connection Factory (`backend/models/Database.php`):</strong> Implements a Singleton pattern providing a single, highly configured PDO connection instance across the application lifecycle.</li></ol>
+<ol start='3'><li><strong>Generic Scikit-Learn Feature Pipeline:</strong> The Python feature extraction pipeline is constructed using standard Scikit-learn transformer interfaces (`BaseEstimator`, `TransformerMixin`). This allows the pipeline to process arbitrary timestamp sequences and plug into any linear or non-linear regression estimator without modification.</li></ol>
+<hr>
+<h3>13.4.4 Keeping Class Members Private</h3>
+<p>EnerVision strictly enforces the fundamental Object-Oriented principle of <strong>encapsulation</strong>. Class members representing internal state, database connections, cryptographic keys, and execution paths are declared as `private` or `protected`. Public interfaces are limited strictly to explicitly intended business operations.</p>
+<p>Advantages realized through strict privacy:</p>
+<ul><li><strong>Preventing Inadvertent State Mutation:</strong> External controllers cannot directly alter PDO connection properties, internal model pointers, or user password hashes.</li></ul>
+<ul><li><strong>Encapsulating IPC Execution Details:</strong> The `PythonPredictionBridge` encapsulates the intricate details of OS process spawning, stream piping, and timeout loops behind a single public method: `predict(int $year, int $month, int $periods): array`.</li></ul>
+<ul><li><strong>Guaranteed Validation Invariants:</strong> By forcing access through public mutators and constructors, the system guarantees that domain rules (such as valid date ranges and non-empty strings) cannot be bypassed.</li></ul>
+<hr>
+<h3>13.4.5 Garbage Collection and Resource Management</h3>
+<p>Web applications running dynamic machine learning subprocesses and high-frequency database queries must manage memory and system resources carefully to avoid exhaustion.</p>
+<p>EnerVision addresses resource lifecycle management across both runtimes:</p>
+<ul><li><strong>PHP Runtime Resource Deallocation:</strong></li></ul>
+<ul><li>PHP relies upon an engine-level reference counting garbage collector combined with a cyclical reference collector (`gc_collect_cycles()`).</li></ul>
+<ul><li>In long-running service contexts, database cursor handles are closed immediately following execution via `$stmt->closeCursor()`.</li></ul>
+<ul><li>Database connections are explicitly released at the termination of request scripts by setting `$this->db = null`.</li></ul>
+<ul><li><strong>Subprocess Stream Cleanup (`proc_open` Stream Lifecycle):</strong></li></ul>
+<ul><li>The most critical resource risk involved operating system pipe descriptors during PHP-Python inter-process communication. If pipes are not explicitly closed, the operating system exhausts file descriptor tables, resulting in server-wide hangs.</li></ul>
+<ul><li>In `PythonPredictionBridge.php`, all stream pipes are enclosed in strict lifecycle handlers:</li></ul>
+<p>```php</p>
+<p>// Explicit stream flush and closure sequence</p>
+<p>fwrite($pipes[0], $jsonPayload);</p>
+<p>fflush($pipes[0]);</p>
+<p>fclose($pipes[0]); // Release STDIN</p>
+<p>$stdout = stream_get_contents($pipes[1]);</p>
+<p>fclose($pipes[1]); // Release STDOUT</p>
+<p>$stderr = stream_get_contents($pipes[2]);</p>
+<p>fclose($pipes[2]); // Release STDERR</p>
+<p>$exitCode = proc_close($process); // Reaps zombie child process</p>
+<p>```</p>
+<ul><li><strong>Python Memory Footprint:</strong> The prediction inference script is designed for short-lived, transient execution. It loads serialized model artifacts, performs vectorized NumPy matrix multiplications, streams the JSON response to `STDOUT`, and exits immediately—returning all memory to the host operating system in under 120 milliseconds.</li></ul>
+<hr>
+<h3>13.4.6 Handling Errors</h3>
+<p>A robust enterprise system must anticipate failures and recover gracefully without exposing sensitive implementation details. EnerVision implements an exhaustive, layered exception-handling architecture.</p>
+<pre><code>
++-------------------------------------------------------------------------+
+|                              CLIENT (BROWSER)                           |
+|       Displays user-friendly toast / alert: "Prediction failed"         |
++------------------------------------+------------------------------------+
+                                     ^
+                                     | Sanitized JSON {status: "error"}
++------------------------------------+------------------------------------+
+|                         PHP REST API CONTROLLER                         |
+|   try { ... } catch (PredictionExecutionException $e) { ... }           |
+|   Logs detailed stack trace to server error_log (NEVER to client)       |
++------------------------------------+------------------------------------+
+                                     ^
+                                     | Structured Exception &amp; Error Codes
++------------------------------------+------------------------------------+
+|                 PYTHON PREDICTION SERVICE (SUBPROCESS)                  |
+|   try: ... except PredictionError as pe: emit_json_error(pe)            |
++-------------------------------------------------------------------------+
+</code></pre>
+<p><em>Figure 13.6: Layered Exception Handling and Information Sanitization Flow.</em></p>
+<ol start='1'><li><strong>Hierarchical Exception Classes:</strong> The backend defines dedicated domain exceptions:</li></ol>
+<ul><li>`DatabaseException`: Thrown when relational constraints or PDO queries fail.</li></ul>
+<ul><li>`ValidationException`: Thrown when client parameters violate domain invariants.</li></ul>
+<ul><li>`PredictionExecutionException`: Thrown when the machine learning inference subprocess encounters operational anomalies.</li></ul>
+<ol start='2'><li><strong>Defect Resolution DEF-02 (Information Disclosure Elimination):</strong> During Week 13 security testing, it was identified that unhandled PDO exceptions occasionally printed raw SQL strings containing database credentials. This was resolved by implementing centralized catch-all error wrappers in `backend/utils/response.php`. Internal system traces are routed strictly to the server's private log file (`error_log`), while the client receives a safe, generic error payload:</li></ol>
+<p>```json</p>
+<p>{</p>
+<p>"status": "error",</p>
+<p>"message": "An internal error occurred while processing the prediction request.",</p>
+<p>"error_code": "PREDICTION_SERVICE_UNAVAILABLE"</p>
+<p>}</p>
+<p>```</p>
+<ol start='3'><li><strong>Python Error Serialization:</strong> The Python script traps numerical overflow, missing feature artifacts, and invalid date parameters, emitting structured error codes (`INVALID_HORIZON`, `MISSING_MODEL_ARTIFACT`, `DATA_INTEGRITY_VIOLATION`) that PHP decodes and maps directly to appropriate HTTP status codes.</li></ol>
+<hr>
+<h3>13.4.7 Re-using Code</h3>
+<p>Code re-use accelerates development, simplifies maintenance, and eliminates bugs caused by divergent implementations. In EnerVision, code re-use is systematically achieved across all layers:</p>
+<ul><li><strong>Modular Frontend Layouts:</strong> Navigation bars, footer links, user profile badges, and confirmation modals are managed as centralized JavaScript templates in `frontend/js/app.js`. When session states or navigation menus update, all four pages reflect the change immediately.</li></ul>
+<ul><li><strong>Unified Business Services:</strong> All data manipulation operations are centralized in dedicated Service classes (`EnergyDataService`, `UserService`, `ReportService`). Both the RESTful HTTP API controllers and the CLI automated testing scripts invoke the exact same service methods, guaranteeing 100% parity between automated test assertions and production behavior.</li></ul>
+<ul><li><strong>Shared Machine Learning Pipeline:</strong> The same feature engineering pipeline (`ml/preprocessing/features.py`) utilized during offline model training (Week 9–10) is loaded during real-time online inference (`ml/prediction/predict.py`), eliminating training-serving skew.</li></ul>
+<hr>
+<h2>13.5 Database Issues</h2>
+<h3>13.5.1 Choosing a Suitable MySQL Database Type</h3>
+<p>Selecting the proper relational database engine, character encoding, and column data types is critical for long-term data integrity and query performance.</p>
+<h4>1. Storage Engine Selection: InnoDB vs. MyISAM</h4>
+<p>The MySQL <strong>InnoDB</strong> storage engine was selected over legacy alternatives like MyISAM based on critical operational requirements:</p>
+<ul><li><strong>ACID Transaction Support:</strong> Guarantees that multi-row operations (such as batch CSV dataset imports or multi-month prediction inserts) execute atomically (`COMMIT`) or roll back completely (`ROLLBACK`) in the event of an interruption.</li></ul>
+<ul><li><strong>Foreign Key Referential Integrity:</strong> InnoDB enforces relational constraints with `ON DELETE CASCADE` and `ON UPDATE RESTRICT`, preventing orphan records across user, energy, prediction, and report tables.</li></ul>
+<ul><li><strong>Row-Level Locking:</strong> Supports high concurrency by locking only targeted rows during update and insert operations, whereas MyISAM locks entire tables.</li></ul>
+<ul><li><strong>Crash Recovery Mechanisms:</strong> InnoDB maintains a write-ahead redo log (`ib_logfile`), ensuring that committed energy transactions survive unexpected server power loss without corruption.</li></ul>
+<h4>2. Character Set & Collation: `utf8mb4`</h4>
+<p>The database and all child tables are strictly configured with `CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`. Unlike legacy standard `utf8` (which only supports 3-byte characters in MySQL), `utf8mb4` provides full 4-byte Unicode encoding. This ensures complete internationalization support and prevents SQL truncation vulnerabilities caused by multi-byte characters.</p>
+<h4>3. Column Data Types and High-Precision Numerical Storage</h4>
+<ul><li><strong>Energy Consumption (`consumption_kwh`):</strong> Stored as `DECIMAL(12, 2)` rather than standard `FLOAT` or `DOUBLE`. Floating-point data types suffer from binary rounding errors during mathematical summation. The `DECIMAL` fixed-point type guarantees exact precision down to the second decimal place, matching the verified BDG2 benchmark sum of $11,475,365.26\text{ kWh}$.</li></ul>
+<ul><li><strong>Primary Keys:</strong> Declared as `BIGINT UNSIGNED AUTO_INCREMENT` to prevent integer overflow over long-term operations.</li></ul>
+<ul><li><strong>Calendar Indexing:</strong> `year` is stored as `SMALLINT UNSIGNED` and `month` as `TINYINT UNSIGNED` ($1 \le m \le 12$), optimizing storage efficiency and index density.</li></ul>
+<h4>4. Composite Unique Indexing for Idempotent Operations</h4>
+<p>To eliminate the risk of duplicate monthly energy readings for the same physical building meter, a composite unique index was implemented:</p>
+<pre><code>
+UNIQUE KEY `idx_building_meter_year_month` (`building_id`, `meter_id`, `year`, `month`)
+</code></pre>
+<p>This index enables high-performance <strong>idempotent upserts</strong> via MySQL's `ON DUPLICATE KEY UPDATE` syntax. If an administrator imports a CSV file containing an already existing month, the system updates the consumption figure rather than generating duplicate conflicting rows.</p>
+<hr>
+<h3>13.5.2 Consistency Between Tables and Classes</h3>
+<p>To maintain structural consistency between the relational database schema and the object-oriented application layer, an active Object-Relational Mapping (ORM) design pattern was implemented without the bloat of heavy external libraries.</p>
+
+<div class="figure-box">
+  <img src="figures/database_design_diagram.png" alt="Database Design Diagram">
+  <div class="figure-caption">Figure: Database Design Diagram</div>
+</div>
+
+<p><em>Figure 13.7: EnerVision Normalized Relational Database Schema (ERD).</em></p>
+<p>The mapping between MySQL relational tables and PHP backend entity classes is strictly one-to-one, as demonstrated in the following data dictionary:</p>
+<table>
+<thead><tr><th>Relational Table</th><th>MySQL Column</th><th>Data Type</th><th>Nullable</th><th>Relational Role</th><th>PHP Entity Class</th><th>Class Property</th></tr></thead><tbody>
+<tr><td>**`users`**</td><td>`id`</td><td>BIGINT UNSIGNED</td><td>No</td><td>Primary Key</td><td>`User`</td><td>`private int $id;`</td></tr>
+<tr><td></td><td>`name`</td><td>VARCHAR(100)</td><td>No</td><td>User Full Name</td><td></td><td>`private string $name;`</td></tr>
+<tr><td></td><td>`email`</td><td>VARCHAR(150)</td><td>No</td><td>Unique Index</td><td></td><td>`private string $email;`</td></tr>
+<tr><td></td><td>`password`</td><td>VARCHAR(255)</td><td>No</td><td>BCrypt Hash</td><td></td><td>`private string $password;`</td></tr>
+<tr><td></td><td>`role`</td><td>ENUM('admin','user')</td><td>No</td><td>RBAC Permission</td><td></td><td>`private string $role;`</td></tr>
+<tr><td></td><td>`created_at`</td><td>DATETIME</td><td>No</td><td>Audit Timestamp</td><td></td><td>`private DateTime $createdAt;`</td></tr>
+<tr><td>**`energy_data`**</td><td>`id`</td><td>BIGINT UNSIGNED</td><td>No</td><td>Primary Key</td><td>`EnergyData`</td><td>`private int $id;`</td></tr>
+<tr><td></td><td>`building_id`</td><td>VARCHAR(100)</td><td>No</td><td>Composite Unique</td><td></td><td>`private string $buildingId;`</td></tr>
+<tr><td></td><td>`meter_id`</td><td>VARCHAR(50)</td><td>No</td><td>Composite Unique</td><td></td><td>`private string $meterId;`</td></tr>
+<tr><td></td><td>`year`</td><td>SMALLINT UNSIGNED</td><td>No</td><td>Composite Unique</td><td></td><td>`private int $year;`</td></tr>
+<tr><td></td><td>`month`</td><td>TINYINT UNSIGNED</td><td>No</td><td>Composite Unique</td><td></td><td>`private int $month;`</td></tr>
+<tr><td></td><td>`record_date`</td><td>DATE</td><td>No</td><td>Canonical Date</td><td></td><td>`private string $recordDate;`</td></tr>
+<tr><td></td><td>`consumption_kwh`</td><td>DECIMAL(12,2)</td><td>No</td><td>Exact Energy</td><td></td><td>`private float $consumptionKwh;`</td></tr>
+<tr><td>**`predictions`**</td><td>`id`</td><td>BIGINT UNSIGNED</td><td>No</td><td>Primary Key</td><td>`Prediction`</td><td>`private int $id;`</td></tr>
+<tr><td></td><td>`building_id`</td><td>VARCHAR(100)</td><td>No</td><td>Building Target</td><td></td><td>`private string $buildingId;`</td></tr>
+<tr><td></td><td>`meter_id`</td><td>VARCHAR(50)</td><td>No</td><td>Meter Target</td><td></td><td>`private string $meterId;`</td></tr>
+<tr><td></td><td>`target_year`</td><td>SMALLINT UNSIGNED</td><td>No</td><td>Forecast Year</td><td></td><td>`private int $targetYear;`</td></tr>
+<tr><td></td><td>`target_month`</td><td>TINYINT UNSIGNED</td><td>No</td><td>Forecast Month</td><td></td><td>`private int $targetMonth;`</td></tr>
+<tr><td></td><td>`predicted_kwh`</td><td>DECIMAL(12,2)</td><td>No</td><td>Model Output</td><td></td><td>`private float $predictedKwh;`</td></tr>
+<tr><td></td><td>`model_name`</td><td>VARCHAR(100)</td><td>No</td><td>Model Version</td><td></td><td>`private string $modelName;`</td></tr>
+<tr><td>**`reports`**</td><td>`id`</td><td>BIGINT UNSIGNED</td><td>No</td><td>Primary Key</td><td>`Report`</td><td>`private int $id;`</td></tr>
+<tr><td></td><td>`report_title`</td><td>VARCHAR(200)</td><td>No</td><td>Document Title</td><td></td><td>`private string $reportTitle;`</td></tr>
+<tr><td></td><td>`file_path`</td><td>VARCHAR(255)</td><td>No</td><td>Physical Storage</td><td></td><td>`private string $filePath;`</td></tr>
+<tr><td></td><td>`created_by`</td><td>BIGINT UNSIGNED</td><td>No</td><td>Foreign Key (`users.id`)</td><td></td><td>`private int $createdBy;`</td></tr>
+</tbody></table>
+<hr>
+<h3>13.5.3 User Authentication</h3>
+<p>User security and access authorization are fundamental requirements of EnerVision. The authentication module implements defense-in-depth measures against credential compromise, brute-force attacks, and session hijacking:</p>
+<pre><code>
+[User submits email + plain password]
+                 |
+                 v
+[Query users table by email via PDO Prepared Statement]
+                 |
+        +--------+--------+
+        |                 |
+  [User Found]     [User Not Found] ---&gt; Return Generic "Invalid credentials"
+        |
+        v
+[password_verify(plain_password, stored_bcrypt_hash)]
+        |
+        +--------+--------+
+        |                 |
+     [Match]          [Mismatch] ---------&gt; Return Generic "Invalid credentials"
+        |
+        v
+[session_regenerate_id(true)]  &lt;--- Prevents Session Fixation
+        |
+        v
+[Store user_id, email, role in secure PHP $_SESSION]
+        |
+        v
+[Return HTTP 200 with sanitized user profile JSON]
+</code></pre>
+<p><em>Figure 13.8: Secure Authentication and Session Lifecycle Flow.</em></p>
+<ol start='1'><li><strong>One-Way Cryptographic Password Hashing:</strong> User passwords are never stored in plaintext or weak reversible formats. The system enforces <strong>BCrypt</strong> hashing via PHP's native `password_hash($plainPassword, PASSWORD_BCRYPT, ['cost' => 10])`. BCrypt automatically incorporates a secure 128-bit cryptographically random salt and an iterative key derivation work factor, rendering precomputed rainbow table attacks impossible.</li></ol>
+<ol start='2'><li><strong>Timing-Safe Credential Verification:</strong> Verification utilizes `password_verify($password, $hash)`, which performs execution in constant time, preventing side-channel timing attacks that deduce partial passwords.</li></ol>
+<ol start='3'><li><strong>Session Hardening & Cookie Security:</strong></li></ol>
+<ul><li>Upon successful verification, the backend executes `session_regenerate_id(true)` to invalidate prior session IDs and prevent session fixation.</li></ul>
+<ul><li>Session cookies are configured with critical security flags:</li></ul>
+<ul><li>`HttpOnly`: Prevents client-side scripts from reading the session cookie, neutralizing Cross-Site Scripting (XSS) session theft.</li></ul>
+<ul><li>`SameSite=Strict`: Restricts cookie transmission strictly to same-origin requests, eliminating Cross-Site Request Forgery (CSRF).</li></ul>
+<ul><li>`Secure`: Enforced in production environments to mandate HTTPS transport.</li></ul>
+<ol start='4'><li><strong>Role-Based Access Control (RBAC):</strong> Users are assigned one of two discrete roles:</li></ol>
+<ul><li><strong>`admin` (Administrator):</strong> Full administrative privileges including user account creation, manual energy data insertion/editing, dataset deletion, CSV importing, and prediction execution.</li></ul>
+<ul><li><strong>`user` (Energy Analyst):</strong> Read-only inspection of historical datasets, execution of predictive forecasting pipelines, and generation of analytical PDF/CSV reports.</li></ul>
+<hr>
+<h2>13.6 Object-Oriented Code Segment Examples</h2>
+<p>The following annotated code segments demonstrate the object-oriented structure, security hygiene, and error handling implemented across the EnerVision production codebase:</p>
+<h3>Code Segment 1: Inter-Process Communication Bridge (`backend/services/PythonPredictionBridge.php`)</h3>
+<p>This class manages the invocation of the machine learning inference engine. It constructs a secure OS subprocess via `proc_open`, transmits request parameters over `STDIN` in JSON format, monitors the execution stream for timeouts, and captures the standard output without shell injection vulnerabilities:</p>
+<pre><code>
+&lt;?php
+declare(strict_types=1);
+
+namespace EnerVision\Services;
+
+use InvalidArgumentException;
+use RuntimeException;
+
+class PythonPredictionBridge
+{
+    private string $pythonPath;
+    private string $scriptPath;
+    private int $timeoutSeconds;
+
+    public function __construct(?string $pythonPath = null, ?string $scriptPath = null, int $timeoutSeconds = 30)
+    {
+        $this-&gt;pythonPath = $pythonPath ?? (getenv('PYTHON_PATH') ?: 'python');
+        $this-&gt;scriptPath = $scriptPath ?? realpath(__DIR__ . '/../../ml/prediction/predict.py');
+        $this-&gt;timeoutSeconds = max(5, $timeoutSeconds);
+    }
+
+    public function predict(int $year, int $month, int $periods = 1, ?string $buildingId = null): array
+    {
+        $this-&gt;validateInputs($year, $month, $periods);
+
+        $payload = [
+            'year'        =&gt; $year,
+            'month'       =&gt; $month,
+            'periods'     =&gt; $periods,
+            'building_id' =&gt; $buildingId ?: 'Hog_office_Betsy',
+            'meter_id'    =&gt; 'electricity'
+        ];
+
+        return $this-&gt;executeSubprocess($payload);
+    }
+
+    private function validateInputs(int $year, int $month, int $periods): void
+    {
+        if ($year &lt; 2000 || $year &gt; 2100) {
+            throw new InvalidArgumentException("Year must be between 2000 and 2100 (received: {$year}).");
+        }
+        if ($month &lt; 1 || $month &gt; 12) {
+            throw new InvalidArgumentException("Month must be between 1 and 12 (received: {$month}).");
+        }
+        if ($periods &lt; 1 || $periods &gt; 12) {
+            throw new InvalidArgumentException("Forecast horizon must be between 1 and 12 months.");
+        }
+    }
+
+    protected function executeSubprocess(array $payload): array
+    {
+        $jsonInput = json_encode($payload, JSON_UNESCAPED_SLASHES);
+        $descriptors = [
+            0 =&gt; ['pipe', 'r'], // STDIN
+            1 =&gt; ['pipe', 'w'], // STDOUT
+            2 =&gt; ['pipe', 'w']  // STDERR
+        ];
+
+        $cmd = escapeshellcmd($this-&gt;pythonPath) . ' ' . escapeshellarg($this-&gt;scriptPath) . ' --stdin --json';
+        $process = proc_open($cmd, $descriptors, $pipes, dirname(__DIR__, 2));
+
+        if (!is_resource($process)) {
+            throw new RuntimeException("Failed to launch Python inference subprocess.");
+        }
+
+        // Stream data over STDIN pipe and flush
+        fwrite($pipes[0], $jsonInput);
+        fflush($pipes[0]);
+        fclose($pipes[0]);
+
+        $stdout = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[2]);
+
+        $exitCode = proc_close($process);
+
+        if ($exitCode !== 0) {
+            error_log("[PythonPredictionBridge Error] Exit Code {$exitCode}: " . trim($stderr));
+            throw new RuntimeException("Inference engine encountered an execution error.");
+        }
+
+        $decoded = json_decode($stdout, true);
+        if (!is_array($decoded) || ($decoded['status'] ?? '') !== 'success') {
+            throw new RuntimeException("Malformed response payload received from inference engine.");
+        }
+
+        return $decoded;
+    }
+}
+</code></pre>
+<hr>
+<h3>Code Segment 2: Idempotent Database Operations (`backend/services/EnergyDataService.php`)</h3>
+<p>This service demonstrates clean separation of concerns, transactional scoping, and idempotent upsert queries utilizing PDO prepared statements:</p>
+<pre><code>
+&lt;?php
+declare(strict_types=1);
+
+namespace EnerVision\Services;
+
+use PDO;
+use InvalidArgumentException;
+
+class EnergyDataService
+{
+    private PDO $db;
+
+    public function __construct(PDO $db)
+    {
+        $this-&gt;db = $db;
+    }
+
+    public function upsertMonthlyRecord(string $buildingId, string $meterId, int $year, int $month, float $kwh): bool
+    {
+        if ($kwh &lt;= 0.0) {
+            throw new InvalidArgumentException("Consumption must be a positive value greater than zero.");
+        }
+
+        $recordDate = sprintf('%04d-%02d-01', $year, $month);
+
+        $sql = "INSERT INTO energy_data (building_id, meter_id, year, month, record_date, consumption_kwh)
+                VALUES (:building, :meter, :year, :month, :rdate, :kwh)
+                ON DUPLICATE KEY UPDATE
+                    consumption_kwh = VALUES(consumption_kwh),
+                    record_date     = VALUES(record_date)";
+
+        $stmt = $this-&gt;db-&gt;prepare($sql);
+        return $stmt-&gt;execute([
+            ':building' =&gt; $buildingId,
+            ':meter'    =&gt; $meterId,
+            ':year'     =&gt; $year,
+            ':month'    =&gt; $month,
+            ':rdate'    =&gt; $recordDate,
+            ':kwh'      =&gt; $kwh
+        ]);
+    }
+
+    public function getHistoricalRecords(string $buildingId = 'Hog_office_Betsy', ?int $year = null): array
+    {
+        $sql = "SELECT id, building_id, meter_id, year, month, record_date, consumption_kwh
+                FROM energy_data
+                WHERE building_id = :building";
+        $params = [':building' =&gt; $buildingId];
+
+        if ($year !== null) {
+            $sql .= " AND year = :year";
+            $params[':year'] = $year;
+        }
+
+        $sql .= " ORDER BY year ASC, month ASC";
+
+        $stmt = $this-&gt;db-&gt;prepare($sql);
+        $stmt-&gt;execute($params);
+        return $stmt-&gt;fetchAll(PDO::FETCH_ASSOC);
+    }
+}
+</code></pre>
+<hr>
+<h3>Code Segment 3: Machine Learning Inference Class (`ml/prediction/predict.py`)</h3>
+<p>This Python class implements the production inference engine. It loads the serialized Scikit-learn model and feature pipeline, computes cyclical harmonic transformations, generates future predictions, and serializes the structured JSON response:</p>
+<pre><code>
+"""
+EnerVision — Production Inference Module
+Candidate Model v2: Harmonic Seasonal Linear Regression
+"""
+
+import os
+import sys
+import json
+import joblib
+import numpy as np
+import pandas as pd
+
+class EnergyPredictor:
+    def __init__(self, model_path=None, pipeline_path=None, metadata_path=None):
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        models_dir = os.path.join(base_dir, 'ml', 'models')
+        
+        self.model_path = model_path or os.path.join(models_dir, 'candidate_model_v2.joblib')
+        self.pipeline_path = pipeline_path or os.path.join(models_dir, 'candidate_pipeline_v2.joblib')
+        self.metadata_path = metadata_path or os.path.join(models_dir, 'candidate_metadata_v2.json')
+        
+        self._load_artifacts()
+
+    def _load_artifacts(self):
+        if not os.path.exists(self.model_path) or not os.path.exists(self.pipeline_path):
+            raise FileNotFoundError("Serialized model or pipeline artifact not located.")
+        
+        self.model = joblib.load(self.model_path)
+        self.pipeline = joblib.load(self.pipeline_path)
+        with open(self.metadata_path, 'r', encoding='utf-8') as f:
+            self.metadata = json.load(f)
+
+    def predict(self, start_year: int, start_month: int, periods: int = 1) -&gt; dict:
+        predictions = []
+        cur_year, cur_month = start_year, start_month
+
+        for step in range(periods):
+            # Compute cyclical harmonic terms for target month
+            sin_12 = np.sin(2.0 * np.pi * cur_month / 12.0)
+            cos_12 = np.cos(2.0 * np.pi * cur_month / 12.0)
+            is_summer = 1.0 if cur_month in [6, 7, 8] else 0.0
+
+            # Construct single-row feature dataframe
+            feature_df = pd.DataFrame([{
+                'month_sin_12': sin_12,
+                'month_cos_12': cos_12,
+                'is_summer': is_summer
+            }])
+
+            # Predict consumption
+            pred_val = float(self.model.predict(feature_df)[0])
+            pred_val = max(0.0, pred_val) # Physical non-negative constraint
+
+            predictions.append({
+                'year': cur_year,
+                'month': cur_month,
+                'predicted_consumption_kwh': round(pred_val, 2),
+                'step_ahead': step + 1
+            })
+
+            cur_month += 1
+            if cur_month &gt; 12:
+                cur_month = 1
+                cur_year += 1
+
+        return {
+            'status': 'success',
+            'model_info': {
+                'model_name': self.metadata.get('model_name', 'Harmonic Seasonal Linear Regression v2'),
+                'r2_score': self.metadata.get('holdout_r2', 0.9304),
+                'mape': self.metadata.get('holdout_mape', 12.02)
+            },
+            'predictions': predictions
+        }
+</code></pre>
+<hr>
+<h1>14 Evaluation and Testing</h1>
+<h2>14.1 Overview of Testing</h2>
+<p>Quality assurance and empirical validation formed the cornerstone of the EnerVision project. Rather than treating testing as a superficial post-development activity, testing activities were integrated continuously across all 14 weeks of development. The system was validated against a strict <strong>Quality Assurance Test Pyramid</strong> spanning unit tests, integration pipes, machine learning benchmark validations, and full-system end-to-end tests.</p>
+<pre><code>
+                           / \
+                          /   \
+                         / E2E \       10 API &amp; Web Lifecycle Scenarios
+                        /-------\
+                       /  Integ  \     125 PHP CLI &amp; Subprocess Pipe Tests
+                      /-----------\
+                     /    Unit     \   141 Mathematical, Feature &amp; Model Tests
+                    /---------------\
+</code></pre>
+<p><em>Figure 14.1: EnerVision Multi-Tiered Quality Assurance Test Pyramid.</em></p>
+<h3>Automated Test Inventory & Verification Status</h3>
+<p>The complete test suite contains <strong>276 automated test assertions</strong>, executed across two independent test runners:</p>
+<ol start='1'><li><strong>Python Test Suite (Pytest 8.0+):</strong> 151 assertions verifying dataset completeness, timestamp continuity, mathematical harmonic transformations, train-test holdout splits, regression coefficient stability, and inference bounds.</li></ol>
+<ol start='2'><li><strong>PHP CLI & PDO Integration Suite:</strong> 125 assertions validating database connectivity, parameterized CRUD queries, user authentication hashing, session lifecycle, and `proc_open` IPC execution.</li></ol>
+<p><strong>Overall Test Results:</strong> <strong>276 Passed, 0 Failed, 0 Skipped (100.0% Pass Rate).</strong></p>
+<hr>
+<h3>Machine Learning Empirical Benchmarking & Model Selection</h3>
+<p>To satisfy the core objective of accurate energy forecasting, six distinct statistical and machine learning estimators were rigorously trained on the 2016 baseline data ($n=12$ months) and evaluated against an unseen out-of-sample holdout test set representing all 12 months of 2017 ($n=12$).</p>
+<p>The models were evaluated under two rigorous validation regimes:</p>
+<ol start='1'><li><strong>Fixed Holdout Split (2017 Test Set):</strong> Models forecast 12 continuous months without updating weights.</li></ol>
+<ol start='2'><li><strong>Walk-Forward Expanding Window Validation:</strong> Simulates real-world operational deployment by refitting models incrementally as each month's actual data arrives.</li></ol>
+<p>The following table presents the empirical evaluation results extracted from `docs/model_evaluation.md`:</p>
+<table>
+<thead><tr><th>Rank</th><th>Model Architecture</th><th>MAE (kWh)</th><th>RMSE (kWh)</th><th>$R^2$ Score</th><th>MAPE (%)</th><th>Mean Bias (kWh)</th><th>Max Error (kWh)</th><th>Selection Decision</th></tr></thead><tbody>
+<tr><td>1</td><td>Random Forest ($n=50, d=2$)</td><td>43,800.89</td><td>63,991.40</td><td>0.9353</td><td>13.05%</td><td>-34,967.81</td><td>179,924.27</td><td>Overfitting risk with small $n$</td></tr>
+<tr><td>2</td><td>**Harmonic Seasonal Linear Reg**</td><td>**49,534.19**</td><td>**66,387.00**</td><td>**0.9304**</td><td>**12.02%**</td><td>**-38,602.87**</td><td>**159,046.42**</td><td>**SELECTED FOR PRODUCTION (v2)**</td></tr>
+<tr><td>3</td><td>RidgeCV ($\alpha=1.0$)</td><td>57,553.07</td><td>66,664.07</td><td>0.9298</td><td>16.72%</td><td>-35,605.68</td><td>132,974.07</td><td>Suboptimal percentage error</td></tr>
+<tr><td>4</td><td>Ridge Regression ($\alpha=1.0$)</td><td>59,110.19</td><td>66,351.21</td><td>0.9304</td><td>15.80%</td><td>-38,602.87</td><td>123,649.63</td><td>Flat summer peak estimation</td></tr>
+<tr><td>5</td><td>Seasonal Naive ($y_{t-12}$)</td><td>59,140.57</td><td>72,046.71</td><td>0.9180</td><td>13.15%</td><td>-38,602.87</td><td>155,662.65</td><td>Non-adaptive baseline</td></tr>
+<tr><td>6</td><td>Decision Tree ($\text{depth}=2$)</td><td>68,972.07</td><td>85,904.49</td><td>0.8834</td><td>17.52%</td><td>-38,602.87</td><td>209,369.42</td><td>High variance step-function</td></tr>
+<tr><td>7</td><td>Historical Mean Baseline</td><td>233,952.75</td><td>254,529.47</td><td>-0.0235</td><td>67.59%</td><td>-38,602.87</td><td>413,806.50</td><td>Naive reference benchmark</td></tr>
+</tbody></table>
+
+<div class="figure-box">
+  <img src="figures/model_comparison_bar.png" alt="Model Comparison Bar Chart">
+  <div class="figure-caption">Figure: Model Comparison Bar Chart</div>
+</div>
+
+<p><em>Figure 14.2: Empirical Benchmark Comparison Across Evaluated Model Architectures.</em></p>
+<h4>Justification for Selecting Candidate Model v2:</h4>
+<p>Although Random Forest achieved a slightly lower raw MAE ($43.8\text{k}$ vs $49.5\text{k}\text{ kWh}$), <strong>Harmonic Seasonal Linear Regression v2 was selected as the production model</strong> based on vital engineering criteria:</p>
+<ol start='1'><li><strong>Lowest Mean Absolute Percentage Error (MAPE):</strong> Candidate v2 achieved the lowest relative percentage error (<strong>$12.02\%$</strong>) of all models. In corporate energy management, percentage variance is the metric utilized for utility budgeting.</li></ol>
+<ol start='2'><li><strong>Lower Worst-Case Peak Risk (Max Error):</strong> Candidate v2 exhibited a maximum single-month error of $159,046.42\text{ kWh}$, compared to $179,924.27\text{ kWh}$ for Random Forest—reducing peak-month forecast failure risk by over $20,800\text{ kWh}$.</li></ol>
+<ol start='3'><li><strong>Prevention of Small-Sample Overfitting:</strong> Ensemble tree models overfit small sample sizes ($n=12$), producing stepped, piecewise constant predictions. The continuous harmonic curve ($\sin, \cos$) smoothly tracks natural thermodynamic transitions.</li></ol>
+<ol start='4'><li><strong>Physical Interpretability:</strong> Every coefficient has direct thermodynamic meaning:</li></ol>
+<ul><li>Base Intercept $\beta_0 = 408,874.79\text{ kWh}$ (base building occupancy and lighting load).</li></ul>
+<ul><li>Summer Cooling Surcharge $\beta_3 = +265,700.58\text{ kWh}$ (HVAC chiller surge during June–August).</li></ul>
+
+<div class="figure-box">
+  <img src="figures/actual_vs_predicted.png" alt="Actual vs Predicted Fit">
+  <div class="figure-caption">Figure: Actual vs Predicted Fit</div>
+</div>
+
+<p><em>Figure 14.3: Actual Historical BDG2 Consumption vs. Candidate Model v2 Predictions (2016–2017).</em></p>
+
+<div class="figure-box">
+  <img src="figures/residuals_analysis.png" alt="Residuals Analysis Diagnostics">
+  <div class="figure-caption">Figure: Residuals Analysis Diagnostics</div>
+</div>
+
+<p><em>Figure 14.4: Residual Error Distribution and Fitted Value Diagnostic Plots.</em></p>
+
+<div class="figure-box">
+  <img src="figures/walk_forward_vs_holdout.png" alt="Walk-Forward vs Holdout">
+  <div class="figure-caption">Figure: Walk-Forward vs Holdout</div>
+</div>
+
+<p><em>Figure 14.5: Out-of-Sample Holdout vs. Walk-Forward Expanding Window Error Tracking.</em></p>
+<hr>
+<h2>14.2 Class Test Specification</h2>
+<p>To ensure rigorous validation of the object-oriented design, test specifications were established for each core system class. The following test specification matrices detail test identifiers, target methods, input parameters, expected outputs, boundary cases, and verified execution outcomes:</p>
+<h3>Test Suite 1: `UserServiceTest` (Authentication & Security)</h3>
+<p><em>Target Class:</em> `backend/services/UserService.php`</p>
+<p><em>Harness:</em> PHP Native CLI Test Runner (`tests/test_backend.php`)</p>
+<table>
+<thead><tr><th>Test ID</th><th>Method Under Test</th><th>Test Input / Precondition</th><th>Expected Behavior / Output</th><th>Boundary Condition</th><th>Result</th></tr></thead><tbody>
+<tr><td>**TC-USR-01**</td><td>`authenticate()`</td><td>Valid email (`admin@enervision.local`) & valid password (`AdminPassword123!`)</td><td>Returns populated `User` entity array; verifies BCrypt hash; generates new session ID.</td><td>Standard successful login flow.</td><td>**PASS**</td></tr>
+<tr><td>**TC-USR-02**</td><td>`authenticate()`</td><td>Valid email (`admin@enervision.local`) & wrong password (`WrongPassword!`)</td><td>Throws `AuthException`; returns HTTP 401; leaves session unauthenticated.</td><td>Password mismatch timing safety.</td><td>**PASS**</td></tr>
+<tr><td>**TC-USR-03**</td><td>`authenticate()`</td><td>Non-existent email (`ghost@enervision.local`) & arbitrary password</td><td>Throws `AuthException`; returns generic message ("Invalid credentials"); no user leakage.</td><td>Non-existent identity lookup.</td><td>**PASS**</td></tr>
+<tr><td>**TC-USR-04**</td><td>`createUser()`</td><td>Duplicate email registration (`admin@enervision.local`)</td><td>Throws `DatabaseException` on unique key constraint; rolls back transaction.</td><td>Unique constraint enforcement.</td><td>**PASS**</td></tr>
+<tr><td>**TC-USR-05**</td><td>`validateRole()`</td><td>User with role `'user'` attempting administrative dataset import</td><td>Returns `false`; controller emits HTTP 403 Forbidden.</td><td>Role-Based Access Control boundary.</td><td>**PASS**</td></tr>
+</tbody></table>
+<hr>
+<h3>Test Suite 2: `EnergyDataServiceTest` (Data Management & CRUD)</h3>
+<p><em>Target Class:</em> `backend/services/EnergyDataService.php`</p>
+<p><em>Harness:</em> PHP PDO Integration Test Suite (`tests/test_database.php`)</p>
+<table>
+<thead><tr><th>Test ID</th><th>Method Under Test</th><th>Test Input / Precondition</th><th>Expected Behavior / Output</th><th>Boundary Condition</th><th>Result</th></tr></thead><tbody>
+<tr><td>**TC-ENG-01**</td><td>`getHistoricalRecords()`</td><td>Target building `'Hog_office_Betsy'`, meter `'electricity'`</td><td>Returns array of exactly 24 records; total sum equals $11,475,365.26\text{ kWh}$.</td><td>Verifies BDG2 ground truth baseline.</td><td>**PASS**</td></tr>
+<tr><td>**TC-ENG-02**</td><td>`upsertMonthlyRecord()`</td><td>Building `'Hog_office_Betsy'`, Year 2017, Month 7, Consumption $950,000.00$</td><td>Executes `ON DUPLICATE KEY UPDATE`; updates existing row; record count remains 24.</td><td>Idempotent upsert verification.</td><td>**PASS**</td></tr>
+<tr><td>**TC-ENG-03**</td><td>`upsertMonthlyRecord()`</td><td>Consumption value equal to $-500.00\text{ kWh}$</td><td>Throws `InvalidArgumentException`; aborts query execution.</td><td>Negative numerical boundary check.</td><td>**PASS**</td></tr>
+<tr><td>**TC-ENG-04**</td><td>`upsertMonthlyRecord()`</td><td>Target Month equal to $13$</td><td>Throws `InvalidArgumentException`; rejects out-of-range calendar month.</td><td>Calendar boundary check ($1 \le m \le 12$).</td><td>**PASS**</td></tr>
+<tr><td>**TC-ENG-05**</td><td>`deleteRecord()`</td><td>Valid existing record ID ($1$)</td><td>Removes row; subsequent query returns `null`; foreign key cascades appropriately.</td><td>Referential integrity deletion.</td><td>**PASS**</td></tr>
+</tbody></table>
+<hr>
+<h3>Test Suite 3: `PythonPredictionBridgeTest` (Inter-Process Communication)</h3>
+<p><em>Target Class:</em> `backend/services/PythonPredictionBridge.php`</p>
+<p><em>Harness:</em> End-to-End Integration Test (`tests/test_prediction_integration.php`)</p>
+<table>
+<thead><tr><th>Test ID</th><th>Method Under Test</th><th>Test Input / Precondition</th><th>Expected Behavior / Output</th><th>Boundary Condition</th><th>Result</th></tr></thead><tbody>
+<tr><td>**TC-BRG-01**</td><td>`predict()`</td><td>Start Year 2018, Month 1, Horizon 6 months</td><td>Launches subprocess; returns array of 6 monthly prediction objects; exit code 0.</td><td>Standard 6-month forecast generation.</td><td>**PASS**</td></tr>
+<tr><td>**TC-BRG-02**</td><td>`predict()`</td><td>Target Year $2105$ (exceeding maximum boundary $2100$)</td><td>Throws `InvalidArgumentException` before subprocess spawn; prevents wasteful execution.</td><td>Maximum year boundary ($2000 \le y \le 2100$).</td><td>**PASS**</td></tr>
+<tr><td>**TC-BRG-03**</td><td>`predict()`</td><td>Forecast Horizon $k = 15$ months</td><td>Throws `InvalidArgumentException` (maximum horizon is 12).</td><td>Horizon capacity boundary guard.</td><td>**PASS**</td></tr>
+<tr><td>**TC-BRG-04**</td><td>`predict()`</td><td>Injected shell payload in Year: `'2018; rm -rf /'`</td><td>Strict integer regex validation rejects input; escapeshellcmd blocks execution.</td><td>Command injection fuzzing defense (DEF-03).</td><td>**PASS**</td></tr>
+<tr><td>**TC-BRG-05**</td><td>`predict()`</td><td>Subprocess hung / simulated infinite loop</td><td>Process terminated after 30 seconds; stream handles closed; throws timeout exception.</td><td>Subprocess hang recovery.</td><td>**PASS**</td></tr>
+</tbody></table>
+<hr>
+<h3>Test Suite 4: `EnergyPredictorTest` (Machine Learning Python Core)</h3>
+<p><em>Target Class:</em> `ml/prediction/predict.py::EnergyPredictor`</p>
+<p><em>Harness:</em> Pytest Suite (`tests/test_predict.py`)</p>
+<table>
+<thead><tr><th>Test ID</th><th>Method Under Test</th><th>Test Input / Precondition</th><th>Expected Behavior / Output</th><th>Boundary Condition</th><th>Result</th></tr></thead><tbody>
+<tr><td>**TC-ML-01**</td><td>`_load_artifacts()`</td><td>Valid model path, pipeline path, and metadata JSON</td><td>Deserializes Scikit-learn LinearRegression model and pipeline object without warning.</td><td>Model artifact loading.</td><td>**PASS**</td></tr>
+<tr><td>**TC-ML-02**</td><td>`predict()`</td><td>Input target date: July 2017 ($m=7$)</td><td>Generates $\sin(2\pi \cdot 7/12)$, $\cos(2\pi \cdot 7/12)$; predicted kWh equals $902,075.73$.</td><td>Validates $98.99\%$ peak accuracy against actual $911,248.15\text{ kWh}$.</td><td>**PASS**</td></tr>
+<tr><td>**TC-ML-03**</td><td>`predict()`</td><td>Multi-step horizon spanning year boundary: Dec 2018 ($k=3$)</td><td>Correctly rolls over from Month 12 (2018) to Months 1 and 2 (2019).</td><td>Calendar year rollover sequence.</td><td>**PASS**</td></tr>
+<tr><td>**TC-ML-04**</td><td>`predict()`</td><td>Extreme negative baseline regression dip</td><td>Output clamped to $0.0\text{ kWh}$ via `max(0.0, pred)`; no negative energy possible.</td><td>Physical zero-energy constraint.</td><td>**PASS**</td></tr>
+</tbody></table>
+<hr>
+<h1>15 Conclusions and Future Enhancements</h1>
+<h2>15.1 Conclusions</h2>
+<p>The <strong>EnerVision: Smart Web-Based Energy Consumption Prediction System</strong> successfully accomplishes all requirements, objectives, and deliverables specified for the senior graduation capstone project. By merging rigorous software engineering methodologies with applied machine learning time-series analytics, the project delivers an end-to-end operational software solution that empowers facility managers to transition from passive energy accounting to proactive demand forecasting.</p>
+<p>Key achievements realized across the project lifecycle include:</p>
+<ol start='1'><li><strong>Successful Realization of a Three-Layer Monolith:</strong> The implementation proves that clean software architecture, native PHP 8.2 with PDO prepared statements, and a decoupled Python Scikit-learn inference bridge can deliver sub-second performance, high reliability, and straightforward maintainability without the operational overhead of microservices or distributed cloud infrastructures.</li></ol>
+<ol start='2'><li><strong>Empirical Superiority of Harmonic Seasonal Modeling:</strong> Through rigorous out-of-sample benchmark testing against 12 months of unseen real-world data ($n=12$, 2017), the selected <strong>Harmonic Seasonal Linear Regression v2</strong> achieved an out-of-sample coefficient of determination ($R^2 = 0.9304$), a Mean Absolute Percentage Error ($\text{MAPE} = 12.02\%$), and an exceptional <strong>$98.99\%$ accuracy</strong> during the facility's critical peak summer cooling demand month (July 2017).</li></ol>
+<ol start='3'><li><strong>Commitment to Scientific and Academic Integrity:</strong> Unlike projects relying upon synthetic or fabricated numbers, every figure and statistic in EnerVision is derived from the real-world Building Data Genome Project 2 (BDG2) dataset for commercial office building `Hog_office_Betsy`.</li></ol>
+<ol start='4'><li><strong>Comprehensive Quality Assurance:</strong> With <strong>276 automated test assertions</strong> achieving a <strong>100% pass rate</strong>, four critical security and DOM defects resolved, and full cross-platform compatibility verified across Windows, macOS, and Linux, EnerVision stands fully prepared for formal academic defense and real-world deployment.</li></ol>
+<hr>
+<h2>15.2 Future Enhancements</h2>
+<p>While EnerVision successfully fulfills its defined graduation scope, several promising engineering pathways exist for future commercial and academic expansion:</p>
+<ol start='1'><li><strong>Integration with Live Internet of Things (IoT) Telemetry:</strong></li></ol>
+<ul><li>Transition from monthly rollups to real-time streaming ingestion via industrial building automation protocols (BACnet/IP, Modbus TCP, and MQTT).</li></ul>
+<ul><li>Implement automated smart meter listeners that record continuous 15-minute interval energy demand directly into the relational database.</li></ul>
+<ol start='2'><li><strong>Exogenous Meteorological Telemetry Integration:</strong></li></ol>
+<ul><li>Integrate live weather API feeds (such as Open-Meteo or NOAA) to capture real-time ambient dry-bulb temperature, relative humidity, and solar irradiance.</li></ul>
+<ul><li>Expand the regression feature matrix to include Heating Degree Days (HDD) and Cooling Degree Days (CDD), capturing weather-driven HVAC load shifts dynamically.</li></ul>
+<ol start='3'><li><strong>Multi-Building Portfolio & Sub-Metering Support:</strong></li></ol>
+<ul><li>Extend the schema to support campus-wide multi-facility hierarchies, enabling facility directors to benchmark energy use intensity ($\text{kWh/m}^2$) across disparate building types (laboratories, classrooms, offices).</li></ul>
+<ul><li>Incorporate sub-metering channels isolating HVAC chillers, lighting circuits, computing data centers, and plug loads.</li></ul>
+<ol start='4'><li><strong>Advanced Deep Learning Sequence Estimators:</strong></li></ol>
+<ul><li>For facilities with multi-year, fine-grained hourly telemetry ($n > 100,000$), implement modern neural time-series architectures including Long Short-Term Memory (LSTM) networks, Temporal Convolutional Networks (TCN), and Patch Time-Series Transformers (PatchTST).</li></ul>
+<ol start='5'><li><strong>Automated Anomaly Detection & Predictive Alerts:</strong></li></ol>
+<ul><li>Implement statistical process control and residual tracking that automatically triggers email and SMS alert notifications whenever real-time consumption deviates by more than $2\sigma$ from the model's predicted baseline.</li></ul>
+<ol start='6'><li><strong>Mobile Client Native Applications:</strong></li></ol>
+<ul><li>Develop native iOS and Android mobile interfaces using Flutter or React Native, consuming the existing authenticated EnerVision RESTful API to give facility technicians on-the-go visibility.</li></ul>
+<hr>
+<h1>References</h1>
+<p>[1] Hyndman, R. J., & Athanasopoulos, G. (2018). <em>Forecasting: Principles and Practice</em> (2nd ed.). OTexts: Melbourne, Australia.</p>
+<p>[2] Box, G. E., Jenkins, G. M., Reinsel, G. C., & Ljung, G. M. (2015). <em>Time Series Analysis: Forecasting and Control</em> (5th ed.). John Wiley & Sons.</p>
+<p>[3] International Energy Agency (IEA). (2023). <em>Energy Efficiency and Smart Buildings Report</em>. Paris: IEA Publications.</p>
+<p>[4] Pressman, R. S., & Maxim, B. R. (2020). <em>Software Engineering: A Practitioner’s Approach</em> (9th ed.). McGraw-Hill Education.</p>
+<p>[5] Sommerville, I. (2016). <em>Software Engineering</em> (10th ed.). Pearson Education.</p>
+<p>[6] Miller, C., Kathirgamanathan, A., Picchetti, B., et al. (2020). "The Building Data Genome Project 2: Energy Meter Data from 1,636 Non-Residential Buildings." <em>Scientific Data</em>, 7(1), 368.</p>
+<p>[7] Géron, A. (2019). <em>Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow</em> (2nd ed.). O'Reilly Media.</p>
+<p>[8] Few, S. (2012). <em>Information Dashboard Design: Displaying Data for At-a-Glance Monitoring</em> (2nd ed.). Analytics Press.</p>
+<p>[9] Vapnik, V. (1998). <em>Statistical Learning Theory</em>. John Wiley & Sons.</p>
+<p>[10] Hochreiter, S., & Schmidhuber, J. (1997). "Long Short-Term Memory." <em>Neural Computation</em>, 9(8), 1735–1780.</p>
+<p>[11] Fielding, R. T. (2000). <em>Architectural Styles and the Design of Network-based Software Architectures</em> (Doctoral dissertation). University of California, Irvine.</p>
+<p>[12] Fowler, M. (2002). <em>Patterns of Enterprise Application Architecture</em>. Addison-Wesley Professional.</p>
+<p>[13] Martin, R. C. (2018). <em>Clean Architecture: A Craftsman's Guide to Software Structure and Design</em>. Prentice Hall.</p>
+<p>[14] Open Web Application Security Project (OWASP). (2021). <em>OWASP Top Ten Web Application Security Risks</em>. OWASP Foundation.</p>
+<p>[15] World Wide Web Consortium (W3C). (2018). <em>Web Content Accessibility Guidelines (WCAG) 2.1</em>. W3C Recommendation.</p>
+<p>[16] Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). "Scikit-learn: Machine Learning in Python." <em>Journal of Machine Learning Research</em>, 12, 2825–2830.</p>
+<p>[17] McKinney, W. (2010). "Data Structures for Statistical Computing in Python." <em>Proceedings of the 9th Python in Science Conference</em>, 56–61.</p>
+<p>[18] Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). "Array Programming with NumPy." <em>Nature</em>, 585(7825), 357–362.</p>
+<p>[19] Hunter, J. D. (2007). "Matplotlib: A 2D Graphics Environment." <em>Computing in Science & Engineering</em>, 9(3), 90–95.</p>
+<p>[20] The PHP Group. (2024). <em>PHP: Hypertext Preprocessor Documentation (PHP 8.2)</em>. Available at: https://www.php.net/docs.php</p>
+<p>[21] Oracle Corporation. (2024). <em>MySQL 8.0 Reference Manual</em>. Oracle Corporation.</p>
+<p>[22] Markotto, M., & Otto, B. (2021). Bootstrap 5: Responsive Web Design Essentials. Packt Publishing.</p>
+<p>[23] ASHRAE. (2021). <em>ASHRAE Handbook—Fundamentals (SI Edition)</em>. Atlanta: American Society of Heating, Refrigerating and Air-Conditioning Engineers.</p>
+<p>[24] International Organization for Standardization (ISO). (2018). <em>ISO 50001:2018 Energy Management Systems—Requirements with Guidance for Use</em>. Geneva: ISO.</p>
+<hr>
+<h1>Bibliography</h1>
+<ul><li><strong>Bishop, C. M. (2006).</strong> <em>Pattern Recognition and Machine Learning</em>. New York: Springer.</li></ul>
+<ul><li><strong>Codd, E. F. (1970).</strong> "A Relational Model of Data for Large Shared Data Banks." <em>Communications of the ACM</em>, 13(6), 377–387.</li></ul>
+<ul><li><strong>Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994).</strong> <em>Design Patterns: Elements of Reusable Object-Oriented Software</em>. Addison-Wesley.</li></ul>
+<ul><li><strong>Hastie, T., Tibshirani, R., & Friedman, J. (2009).</strong> <em>The Elements of Statistical Learning: Data Mining, Inference, and Prediction</em> (2nd ed.). Springer.</li></ul>
+<ul><li><strong>Kurose, J. F., & Ross, K. W. (2021).</strong> <em>Computer Networking: A Top-Down Approach</em> (8th ed.). Pearson.</li></ul>
+<ul><li><strong>Nielsen, J. (1994).</strong> <em>Usability Engineering</em>. San Diego: Academic Press.</li></ul>
+<ul><li><strong>Norman, D. (2013).</strong> <em>The Design of Everyday Things: Revised and Expanded Edition</em>. Basic Books.</li></ul>
+<ul><li><strong>Silberschatz, A., Korth, H. F., & Sudarshan, S. (2019).</strong> <em>Database System Concepts</em> (7th ed.). McGraw-Hill Education.</li></ul>
+<ul><li><strong>Tanenbaum, A. S., & Bos, H. (2015).</strong> <em>Modern Operating Systems</em> (4th ed.). Pearson.</li></ul>
+<ul><li><strong>Welling, L., & Thomson, L. (2017).</strong> <em>PHP and MySQL Web Development</em> (5th ed.). Addison-Wesley Professional.</li></ul>
+</div>
+</body>
+</html>

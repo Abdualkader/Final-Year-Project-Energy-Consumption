@@ -1,0 +1,35 @@
+# Exclude non-runtime files to keep Docker image lean and fast to build
+.git
+.gitignore
+.gitattributes
+.venv
+venv
+env
+.pytest_cache
+**/__pycache__
+*.pyc
+*.pyo
+.vscode
+.idea
+
+# Exclude raw 168MB BDG2 CSV & exploration plots (runtime only needs data/processed & ml/models)
+data/raw/
+data/exploration/
+
+# Exclude documentation, reports, slides, and tests from production image
+docs/
+tests/
+pytest.ini
+*.docx
+*.pptx
+*.pdf
+
+# Exclude local OS launcher scripts & local .env
+.env
+*.bat
+*.ps1
+run.py
+run.sh
+run_mac.sh
+setup_and_run_mac.sh
+scripts/

@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EnerVision — Mid-Term Evaluation Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070d1e;
+      --bg-card: rgba(18, 27, 54, 0.85);
+      --border-card: rgba(56, 189, 248, 0.15);
+      --border-glow: rgba(56, 189, 248, 0.4);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.25);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --text-white: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-body: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-white);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    /* Ambient Background Glow */
+    .ambient-glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, rgba(7, 13, 30, 0) 70%);
+      top: -150px;
+      right: -150px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow-2 {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, rgba(7, 13, 30, 0) 70%);
+      bottom: -150px;
+      left: -150px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Presentation Deck Container */
+    .deck-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* Slide Item */
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 40px 60px 80px 60px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(40px) scale(0.98);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .slide.prev {
+      transform: translateX(-40px) scale(0.98);
+    }
+
+    /* Header */
+    .slide-header {
+      margin-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .slide-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-white);
+      line-height: 1.2;
+    }
+
+    /* Content Layouts */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      gap: 24px;
+      overflow: hidden;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .grid-4-kpi {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Glass Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--border-glow), transparent);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title.green { color: var(--emerald); }
+    .card-title.amber { color: var(--amber); }
+
+    /* KPI Card */
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .kpi-val.green { color: var(--emerald); }
+    .kpi-val.amber { color: var(--amber); }
+
+    .kpi-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* List Items */
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .feature-list li {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-body);
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .feature-list li::before {
+      content: '▹';
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: bold;
+    }
+
+    .feature-list li strong {
+      color: var(--text-white);
+    }
+
+    /* Clean Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .data-table th {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--cyan);
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 700;
+      border-bottom: 2px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .data-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-body);
+    }
+
+    .data-table tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .badge-pass {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    /* Chart Image */
+    .chart-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      height: 100%;
+    }
+
+    .chart-container img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    /* Hero Center for Title Slide */
+    .hero-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      height: 100%;
+      padding: 40px;
+    }
+
+    .hero-title {
+      font-size: 4.2rem;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      background: linear-gradient(135deg, #ffffff 40%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--emerald);
+      margin-bottom: 24px;
+    }
+
+    .hero-meta {
+      max-width: 800px;
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .meta-tag {
+      padding: 6px 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-body);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Bottom Control Bar */
+    .controls-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(7, 13, 30, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      z-index: 100;
+    }
+
+    .control-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-white);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #070d1e;
+      border-color: var(--cyan);
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+      color: #070d1e;
+    }
+
+    /* Speaker Notes Modal */
+    .notes-drawer {
+      position: fixed;
+      bottom: 60px;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.98);
+      border-top: 2px solid var(--cyan);
+      padding: 20px 40px;
+      transform: translateY(110%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 99;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .notes-drawer.open {
+      transform: translateY(0);
+    }
+
+    .notes-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+
+    .notes-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--text-body);
+      font-style: italic;
+    }
+
+    /* Progress Bar */
+    .progress-bar-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.05);
+      z-index: 101;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow"></div>
+  <div class="ambient-glow-2"></div>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+
+  <div class="deck-container" id="deckContainer">
+
+    <!-- SLIDE 1: TITLE SLIDE -->
+    <div class="slide active" data-notes="Good morning esteemed committee members and supervisor. I am proud to present the mid-term progress for EnerVision, a smart web-based energy consumption prediction system developed for our graduation project. Over the past six weeks, we established a solid, academically disciplined foundation—transforming authentic building energy data into an operational three-tier web application backed by an automated 66-test verification harness.">
+      <div class="hero-center">
+        <span class="category-badge">Senior Graduation Project • Mid-Term Evaluation</span>
+        <h1 class="hero-title">EnerVision</h1>
+        <p class="hero-subtitle">Smart Web-Based Energy Consumption Prediction System</p>
+        <p class="hero-meta">
+          A three-tier energy management and machine learning platform designed for non-residential facilities. Powered by authentic empirical data from the Building Data Genome Project 2.
+        </p>
+        <div class="hero-badges">
+          <span class="meta-tag">Building: Hog_office_Betsy (23,175.3 m²)</span>
+          <span class="meta-tag">Stack: Bootstrap 5 • PHP 8.2 PDO • MySQL 8 • Scikit-learn</span>
+          <span class="meta-tag">Progress: 50% Delivered (Weeks 1–6)</span>
+          <span class="meta-tag">Verification: 66/66 Automated Tests Passing (100%)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: PROJECT OVERVIEW & DISCIPLINE -->
+    <div class="slide" data-notes="To maintain academic rigor and project feasibility, EnerVision strictly avoids enterprise over-engineering. We deliberately selected one authentic commercial office building from the BDG2 dataset: Hog_office_Betsy. We enforce a zero-fabrication rule—every number shown in our system represents actual measured electricity consumption. The architecture is a clean, local monolith designed for standard university environments.">
+      <div class="slide-header">
+        <span class="category-badge">Project Foundations</span>
+        <h2 class="slide-title">Project Overview & Academic Discipline</h2>
+      </div>
+      <div class="grid-4-kpi">
+        <div class="kpi-card"><div class="kpi-val">1 Building</div><div class="kpi-lbl">Hog_office_Betsy (Office)</div></div>
+        <div class="kpi-card"><div class="kpi-val green">17,544</div><div class="kpi-lbl">Continuous Hourly Readings</div></div>
+        <div class="kpi-card"><div class="kpi-val amber">11.48 GWh</div><div class="kpi-lbl">Total 2-Year Electricity</div></div>
+        <div class="kpi-card"><div class="kpi-val">0.0%</div><div class="kpi-lbl">Missing / Mock Data</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Problem & EnerVision Solution</h3>
+            <ul class="feature-list">
+              <li><strong>The Problem:</strong> Non-residential facility managers lack lightweight, explainable tools to track electricity usage and forecast future monthly consumption without costly enterprise subscriptions.</li>
+              <li><strong>The Solution:</strong> A web-based platform providing historical energy tracking, seasonal trend analytics, and future consumption forecasting via machine learning.</li>
+              <li><strong>Empirical Grounding:</strong> Ingestion of real-world datasets from the peer-reviewed <em>Building Data Genome Project 2</em> (Nature Scientific Data, 2020).</li>
+              <li><strong>Local Runnability:</strong> Turnkey execution on standard XAMPP (Apache, MySQL, PHP) and Python workstations.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">Academic Scope Discipline (Boundaries)</h3>
+            <ul class="feature-list">
+              <li><strong>Strictly ONE Building:</strong> Constrained to Hog_office_Betsy and its primary electricity meter. Multi-building enterprise sprawl is prohibited.</li>
+              <li><strong>Zero Synthetic Data:</strong> Strictly zero mock or invented sensor readings. All figures stem from genuine meter telemetry.</li>
+              <li><strong>No Microservices Bloat:</strong> Clean Three-Layer Monolith architecture. No Kubernetes, Docker, or distributed message queues.</li>
+              <li><strong>Explainable ML Focus:</strong> Prioritizes interpretable classical regression (Linear Regression) before complex deep learning black-boxes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: TOPIC 1 - SYSTEM ARCHITECTURE -->
+    <div class="slide" data-notes="Our architectural design strictly follows a classical Three-Layer Monolithic pattern. We deliberately avoided heavy framework overhead to retain maximum auditability and performance. The presentation layer uses Bootstrap 5 and Chart.js. The application layer features object-oriented PHP with domain models and services. The data layer uses MySQL InnoDB with native prepared statements. Crucially, the Python ML module is decoupled from the web server, communicating through a clean CLI JSON subprocess bridge.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 1: System Architecture</span>
+        <h2 class="slide-title">Three-Layer Monolith Architecture & Design Implementation</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card">
+            <h3 class="card-title">1. Presentation Layer</h3>
+            <ul class="feature-list">
+              <li><strong>Technologies:</strong> HTML5, CSS3, ES6 JavaScript, Bootstrap 5, Chart.js.</li>
+              <li><strong>Views:</strong> Dashboard, Energy Data CRUD, Predictions View, Reports, Login.</li>
+              <li><strong>Client Architecture:</strong> Modular scripts (api.js, app.js, dashboard.js, energy-data.js).</li>
+              <li><strong>Interaction:</strong> Asynchronous AJAX Fetch calls with UI loading states and toast notifications.</li>
+              <li><strong>Design Rationale:</strong> Zero Node.js build overhead; 100% browser-native execution.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">2. Application Layer</h3>
+            <ul class="feature-list">
+              <li><strong>Technologies:</strong> PHP 8.2 (Clean OOP / MVC pattern without framework bloat).</li>
+              <li><strong>Domain Entities:</strong> User.php, EnergyData.php, Prediction.php.</li>
+              <li><strong>Service Pattern:</strong> EnergyDataService, UserService, PredictionService.</li>
+              <li><strong>Security:</strong> AuthMiddleware session protection, BCrypt hashing, Validation engine.</li>
+              <li><strong>Uniform API:</strong> Standardized JSON envelopes {success, data, error}.</li>
+              <li><strong>ML Bridge:</strong> Decoupled CLI/JSON subprocess invocation of Python ML pipeline.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title amber">3. Data Layer</h3>
+            <ul class="feature-list">
+              <li><strong>Database Engine:</strong> MySQL 8.0 / MariaDB 10.4.32 (InnoDB).</li>
+              <li><strong>Charset:</strong> utf8mb4 / utf8mb4_unicode_ci collation.</li>
+              <li><strong>PDO Security:</strong> ATTR_EMULATE_PREPARES=false (100% native server-side prepared statements).</li>
+              <li><strong>Relational Tables:</strong> users, energy_data, predictions, reports.</li>
+              <li><strong>Integrity:</strong> Composite unique index (building_id, meter_id, year, month).</li>
+              <li><strong>Seeders:</strong> Automated seeding from verified 24-month processed dataset.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: TOPIC 2 - CORE FUNCTIONALITY -->
+    <div class="slide" data-notes="In terms of core analytical functionality, our progress is rooted in empirical data science. In Weeks 1 through 3, we extracted and validated 17,544 continuous hourly readings for Hog_office_Betsy. We aggregated these readings into 24 distinct monthly periods totaling approximately 11.48 gigawatt-hours. The chart on the right illustrates the clear annual bell curve: electricity demand surges by 4.5 times in summer due to cooling loads, proving the dataset's high predictability for regression modeling.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 2: Core Functionality</span>
+        <h2 class="slide-title">Data Preprocessing & Monthly Aggregation Pipeline</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Empirical Pipeline Highlights</h3>
+            <ul class="feature-list">
+              <li><strong>Candidate Selection:</strong> Screened 1,636 buildings; selected Hog_office_Betsy (23,175.3 m² office) with 17,544 continuous hourly records.</li>
+              <li><strong>Quality Audit:</strong> Empirically verified 0 missing values (0.0%), 0 zero values (0.0%), and 0 negative values.</li>
+              <li><strong>Monthly Aggregation:</strong> Summed 17,544 hourly measurements into 24 continuous monthly totals based on physical meter semantics (kWh = sum of hourly kWh).</li>
+              <li><strong>Total 2-Year Electricity:</strong> 11,475,365.26 kWh (11.48 GWh). Mean monthly demand: 478,140 kWh.</li>
+              <li><strong>Pronounced Seasonality:</strong> July 2016 peaked at 1,002,230 kWh vs. December 2017 baseline of 202,201 kWh (4.5x summer surge driven by chillers).</li>
+              <li><strong>ML Feature Engineering:</strong> Engineered cyclical sin_month, cos_month, seasonal quarters, and time index in ml/preprocessing/aggregate_monthly.py.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">24-Month Consumption Trend (2016–2017)</h3>
+            <div class="chart-container">
+              <img src="../data/exploration/monthly_consumption_trend.png" alt="Monthly Consumption Trend">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: TOPIC 3 - BACKEND & DATABASE -->
+    <div class="slide" data-notes="Our database schema is fully normalized into four InnoDB tables with foreign key cascades and composite unique constraints to prevent data duplication. On the backend, we implemented a pure object-oriented PHP service layer with native server-side prepared statements, eliminating SQL injection. The service layer handles transactions, validation, and uniform JSON envelope formatting.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 3: Backend & Database</span>
+        <h2 class="slide-title">PHP Service Architecture & MySQL Database Implementation</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">MySQL Relational Schema (InnoDB)</h3>
+            <ul class="feature-list">
+              <li><strong>users Table:</strong> Stores id, name, unique email, BCrypt password hash, and role (admin, user).</li>
+              <li><strong>energy_data Table:</strong> Stores 14 columns of monthly consumption observations, min/max demand, and timestamps. Composite UK: (building_id, meter_id, year, month).</li>
+              <li><strong>predictions Table:</strong> Ready for ML forecasts, prediction_year, prediction_month, predicted_consumption_kwh, model_name.</li>
+              <li><strong>reports Table:</strong> User-generated report metadata with foreign keys referencing users(id) ON DELETE CASCADE.</li>
+              <li><strong>Integrity:</strong> Native server-side constraint checks preventing duplicate periods or invalid dates.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">PHP Backend Services & REST APIs</h3>
+            <ul class="feature-list">
+              <li><strong>Singleton Database Connection:</strong> Reusable PDO manager in backend/config/database.php enforcing native prepared queries.</li>
+              <li><strong>EnergyDataService:</strong> Encapsulates data fetching, year/month range filtering, statistical summaries, and CRUD mutations.</li>
+              <li><strong>UserService:</strong> Manages authentication, secure registration, and BCrypt credential verification.</li>
+              <li><strong>AuthMiddleware:</strong> Enforces session tokens, cookie security (HttpOnly), and role authorization.</li>
+              <li><strong>REST API Endpoints:</strong> /backend/api/energy/ (index, get, create, update, delete) returning uniform JSON envelopes.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: TOPIC 4 - FRONTEND / UI -->
+    <div class="slide" data-notes="For the user interface, we developed a responsive, lightweight dashboard using Bootstrap 5 and Chart.js. The Dashboard provides operators with instant situational awareness, displaying key metrics and interactive monthly consumption curves. The Energy Data management page provides a searchable, filterable table for reviewing and managing records asynchronously via AJAX.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 4: Frontend UI</span>
+        <h2 class="slide-title">Responsive Web Dashboard & User Interface Implementation</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-3">
+          <div class="card">
+            <h3 class="card-title">Executive Dashboard</h3>
+            <ul class="feature-list">
+              <li><strong>Path:</strong> frontend/pages/dashboard.html</li>
+              <li><strong>Live KPI Cards:</strong> Cumulative consumption, peak electrical demand, facility area, and active records.</li>
+              <li><strong>Chart.js Trends:</strong> 24-month interactive energy trendline with hover tooltips and annual comparative bar graph.</li>
+              <li><strong>Dynamic Loading:</strong> Asynchronous fetching via frontend/js/dashboard.js.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">Energy Data Management</h3>
+            <ul class="feature-list">
+              <li><strong>Path:</strong> frontend/pages/energy-data.html</li>
+              <li><strong>Data Table:</strong> Sortable, filterable monthly records table with pagination and search.</li>
+              <li><strong>Year Filtering:</strong> Dynamic selector (All, 2016, 2017) updating rows without full page reload.</li>
+              <li><strong>CRUD Modal:</strong> Interactive modal form for inserting and editing monthly records with client validation.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title amber">Predictions & Reports</h3>
+            <ul class="feature-list">
+              <li><strong>Predictions View:</strong> frontend/pages/predictions.html with controls ready to trigger ML forecasts.</li>
+              <li><strong>Reports View:</strong> frontend/pages/reports.html presenting comparative historical vs predicted tables.</li>
+              <li><strong>Login Portal:</strong> frontend/pages/login.html with input sanitization and session state feedback.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: TOPIC 5 - TESTING STRATEGY -->
+    <div class="slide" data-notes="Quality assurance is a core strength of EnerVision. Rather than relying on manual checks, we designed a dual-tier testing matrix combining Python Pytest for data science math and HTTP API validation with native PHP test suites for backend services and database transactions. All 66 tests run via automated CLI commands, ensuring total regression prevention.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 5: Testing Strategy</span>
+        <h2 class="slide-title">Dual-Tier Automated Testing Strategy & Methodology</h2>
+      </div>
+      <div class="grid-4-kpi">
+        <div class="kpi-card"><div class="kpi-val">66 Tests</div><div class="kpi-lbl">Total Automated Test Suite</div></div>
+        <div class="kpi-card"><div class="kpi-val green">100%</div><div class="kpi-lbl">Empirical Pass Rate</div></div>
+        <div class="kpi-card"><div class="kpi-val amber">0 Failures</div><div class="kpi-lbl">Zero Regressions</div></div>
+        <div class="kpi-card"><div class="kpi-val">&lt; 5.0 s</div><div class="kpi-lbl">Total Suite Execution Time</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="width: 100%;">
+          <h3 class="card-title">Automated Testing Matrix Across System Tiers</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Test Suite File</th>
+                <th>Runner Engine</th>
+                <th>Verification Scope</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>tests/test_backend.php</code></td>
+                <td>PHP CLI / PDO</td>
+                <td>Backend Services, CRUD mutations, AuthMiddleware, Validation engine, PDO connections</td>
+                <td><span class="badge-pass">33 / 33 PASSED</span></td>
+              </tr>
+              <tr>
+                <td><code>tests/test_backend_api.py</code></td>
+                <td>Python Pytest</td>
+                <td>Live REST API endpoints over Apache web server (200 OK, 201 Created, 422 Unprocessable)</td>
+                <td><span class="badge-pass">10 / 10 PASSED</span></td>
+              </tr>
+              <tr>
+                <td><code>tests/test_database.py</code></td>
+                <td>Python Pytest</td>
+                <td>MySQL schema compliance, foreign key cascades, unique constraints, and seeder counts</td>
+                <td><span class="badge-pass">8 / 8 PASSED</span></td>
+              </tr>
+              <tr>
+                <td><code>tests/test_monthly_aggregation.py</code></td>
+                <td>Python Pytest</td>
+                <td>Monthly aggregation math, leap year hour counts (8,784 in 2016), cyclical feature logic</td>
+                <td><span class="badge-pass">7 / 7 PASSED</span></td>
+              </tr>
+              <tr>
+                <td><code>tests/test_preprocessing.py</code></td>
+                <td>Python Pytest</td>
+                <td>Raw BDG2 data extraction, zero-missingness audit, monotonicity, unit validation</td>
+                <td><span class="badge-pass">8 / 8 PASSED</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: TOPIC 6 - TESTING RESULTS & BUG FIXING -->
+    <div class="slide" data-notes="Our automated test suite achieved a 100% pass rate across all 66 tests. Continuous testing allowed us to identify and resolve several subtle defects early in the lifecycle—including leap year calculation adjustments, database duplicate constraints, and PDO type coercion. Because of these fixes, our mid-term codebase is highly stable.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 6: Testing Results & Bugs</span>
+        <h2 class="slide-title">Empirical Testing Results & Remediated Defects</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title amber">Key Defects Remediated During Weeks 1–6</h3>
+            <ul class="feature-list">
+              <li><strong>1. Duplicate Record Insertion:</strong> Concurrent POST requests could insert duplicate year/month rows. Remediated by adding a composite UNIQUE constraint (building_id, meter_id, year, month) and service-level duplicate pre-checks.</li>
+              <li><strong>2. PDO Numeric Type Coercion:</strong> Decimals and integers were originally hydrated as strings in PHP. Remediated by setting ATTR_EMULATE_PREPARES=false and adding strict type-casting in domain models.</li>
+              <li><strong>3. Leap Year Hour Summation Discrepancy:</strong> 2016 contained 8,784 hours (leap year) versus 8,760 in 2017. Hardcoded 24-hour day multiples produced discrepancies in February. Remediated by using calendar-aware monthly boundaries.</li>
+              <li><strong>4. Input Boundary & Range Enforcement:</strong> Initially allowed invalid months (&lt;1 or &gt;12) and negative kWh. Remediated by building a fluent Validation engine with strict numerical bounds.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">Seasonal Verification Analysis</h3>
+            <div class="chart-container">
+              <img src="../data/exploration/monthly_seasonal_comparison.png" alt="Seasonal Verification Plot">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: TOPIC 7 - SYSTEM INTEGRATION -->
+    <div class="slide" data-notes="Regarding system integration, all completed layers are fully interconnected. The frontend communicates with the backend via REST endpoints, and the PHP backend communicates seamlessly with MySQL using secure PDO queries. The pipeline feeding data into MySQL via automated seeders is also operational. The upcoming integration in Weeks 11 and 12 will connect the PHP backend to the Python machine learning predictor via a secure CLI subprocess.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 7: System Integration</span>
+        <h2 class="slide-title">System Integration Status & End-to-End Data Flow</h2>
+      </div>
+      <div class="slide-body">
+        <div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+          <div class="card" style="padding: 16px 24px;">
+            <h3 class="card-title">1. Frontend UI &lt;---&gt; PHP Backend REST API (100% Operational)</h3>
+            <p style="font-size: 0.95rem; color: var(--text-body); line-height: 1.5;">
+              Bootstrap 5 dashboard and data management views make asynchronous AJAX fetch requests to /backend/api/ endpoints. Backend controllers authenticate session tokens, validate input parameters, and return structured JSON envelopes {success: true, data: [...]} with standard HTTP response codes.
+            </p>
+          </div>
+          <div class="card" style="padding: 16px 24px;">
+            <h3 class="card-title green">2. PHP Backend &lt;---&gt; MySQL Database (100% Operational)</h3>
+            <p style="font-size: 0.95rem; color: var(--text-body); line-height: 1.5;">
+              PHP PDO singleton connection executes parameterized server-side prepared queries against InnoDB tables. Domain service classes (EnergyDataService, UserService) manage transactions, constraint validations, and attribute hydration without raw SQL string concatenation.
+            </p>
+          </div>
+          <div class="card" style="padding: 16px 24px;">
+            <h3 class="card-title amber">3. PHP Backend &lt;---&gt; Python ML Predictor (Prepared for Weeks 11–12)</h3>
+            <p style="font-size: 0.95rem; color: var(--text-body); line-height: 1.5;">
+              The predictions table schema and backend PredictionService are already deployed. In Weeks 11 and 12, the PHP backend will invoke the standalone Python ML predictor script via CLI subprocess, passing target forecast parameters and capturing structured JSON predictions for storage and dashboard display.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: TOPIC 8 - DEPLOYMENT READINESS -->
+    <div class="slide" data-notes="EnerVision is completely deployment-ready for local evaluation. Calibrated specifically for academic review, the system runs locally on standard XAMPP environments without requiring external cloud accounts or complex deployment tools. Any evaluator can clone the repository, run the database creation script, execute the seeder, and have the full application operational within minutes.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 8: Deployment Readiness</span>
+        <h2 class="slide-title">Turnkey Local Deployment & Environmental Verification</h2>
+      </div>
+      <div class="grid-4-kpi">
+        <div class="kpi-card"><div class="kpi-val">Apache 2.4</div><div class="kpi-lbl">HTTP Server (Port 80)</div></div>
+        <div class="kpi-card"><div class="kpi-val green">MariaDB / MySQL</div><div class="kpi-lbl">InnoDB Engine (Port 3306)</div></div>
+        <div class="kpi-card"><div class="kpi-val amber">PHP 8.2</div><div class="kpi-lbl">PDO MySQL Enabled</div></div>
+        <div class="kpi-card"><div class="kpi-val">Python 3.13</div><div class="kpi-lbl">Scikit-learn, Pandas, Pytest</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Portability & Zero Cloud Vendor Lock-In</h3>
+            <ul class="feature-list">
+              <li><strong>Zero Cloud Subscriptions:</strong> Operates entirely without AWS, GCP, Azure, or paid external APIs. 100% self-contained.</li>
+              <li><strong>No Container Bloat:</strong> Runs natively on standard XAMPP environments without requiring Docker or Kubernetes virtualization overhead.</li>
+              <li><strong>Academic Accessibility:</strong> Evaluation committee members can clone the repo and run it directly on standard university PCs.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">Reproducible Setup Procedure</h3>
+            <ul class="feature-list">
+              <li><strong>1. Database Provisioning:</strong> Run <code>database/schema/create_tables.sql</code> to create tables, keys, and indexes in seconds.</li>
+              <li><strong>2. Automated Seeder:</strong> Execute <code>php database/seeds/seed_database.php</code> to import authentic 24-month energy records.</li>
+              <li><strong>3. Test Suite Verification:</strong> Run <code>php tests/test_backend.php</code> and <code>pytest tests/</code> to verify 100% test pass rate.</li>
+              <li><strong>4. Live Prototype:</strong> Open <code>http://localhost/enervision/</code> in any modern browser.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: TOPIC 9 - ACHIEVED MILESTONES -->
+    <div class="slide" data-notes="Looking at our graduation project timeline, we have completed the first six weeks exactly on schedule, representing 50% of our 14-week lifecycle. In the first half of the project, we established the foundational infrastructure: data engineering, relational database schemas, secure backend services, and interactive user interfaces. Every planned milestone has been delivered and empirically verified.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 9: Achieved Milestones</span>
+        <h2 class="slide-title">Delivered Milestones Across Weeks 1 to 6 (50% Milestone)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Phase 1: Data Foundations (Weeks 1–3)</h3>
+            <ul class="feature-list">
+              <li><strong>Week 1 (Dataset Exploration):</strong> Acquired official BDG2 dataset. Screened 1,636 buildings; selected Hog_office_Betsy. Established zero-fabrication protocol. Verified 17,544 continuous hourly observations.</li>
+              <li><strong>Week 2 (Data Cleaning):</strong> Engineered automated preprocessing pipeline, verified zero missing/zero readings, and validated timestamp continuity.</li>
+              <li><strong>Week 3 (Monthly Aggregation):</strong> Aggregated hourly measurements into 24 continuous monthly totals (11.48 GWh). Created cyclical sin/cos features. Produced exploratory trend charts.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">Phase 2: Web Foundations (Weeks 4–6)</h3>
+            <ul class="feature-list">
+              <li><strong>Week 4 (Database Implementation):</strong> Provisioned MySQL InnoDB schema (users, energy_data, predictions, reports) with foreign keys and seeders. Passed 16 database unit tests.</li>
+              <li><strong>Week 5 (PHP Backend Architecture):</strong> Engineered OOP service layer (EnergyDataService, UserService), AuthMiddleware, validation engine, and REST endpoints. Passed 33 PHP tests.</li>
+              <li><strong>Week 6 (Bootstrap 5 Frontend):</strong> Built responsive views (Dashboard, Energy Data, Predictions, Reports, Login) and integrated Chart.js seasonal trend charts.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 12: TOPIC 10 - REMAINING WORK -->
+    <div class="slide" data-notes="Our roadmap to final completion is well structured. Over the next two weeks, we will finalize data ingestion UI features. In Weeks 9 through 12, we will train and evaluate our regression models and integrate the inference bridge. The final two weeks are dedicated to end-to-end verification, thesis documentation, and final defense preparation. We are fully confident in delivering the complete system on time.">
+      <div class="slide-header">
+        <span class="category-badge">Topic 10: Plan to Completion</span>
+        <h2 class="slide-title">Remaining Work Roadmap (Weeks 7 through 14)</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Phase 3: Data Management & ML Modeling (Weeks 7–10)</h3>
+            <ul class="feature-list">
+              <li><strong>Week 7 (Data Management UI):</strong> Complete CSV file upload parser and modal for manual monthly record entry with duplicate checks.</li>
+              <li><strong>Week 8 (Historical Dashboard Polish):</strong> Refine multi-year Chart.js comparisons, interactive search, pagination, and KPI metric aggregators.</li>
+              <li><strong>Week 9 (Initial ML Model Training):</strong> Implement chronological train/test split (2016 Train -> 2017 Test) and train baseline Linear Regression model in Python.</li>
+              <li><strong>Week 10 (Model Evaluation & Benchmarking):</strong> Compute regression metrics (MAE, RMSE, R²). Benchmark against Ridge / Lasso. Serialize model artifact (.joblib).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="card-title green">Phase 4: Integration, Testing & Defense (Weeks 11–14)</h3>
+            <ul class="feature-list">
+              <li><strong>Week 11 (Python Predictor Module):</strong> Build standalone inference service script accepting input parameters and emitting structured JSON forecasts.</li>
+              <li><strong>Week 12 (Full System Integration):</strong> Connect PHP backend PredictionService to the Python ML predictor via subprocess. Persist predictions into MySQL.</li>
+              <li><strong>Week 13 (Comprehensive Verification):</strong> Execute end-to-end user journey tests, boundary checks, and security auditing across all system tiers.</li>
+              <li><strong>Week 14 (Final Documentation & Defense):</strong> Finalize academic thesis documentation, generate comparative research figures, and deliver final defense.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 13: CONCLUSION & Q&A -->
+    <div class="slide" data-notes="In summary, EnerVision is on track, architecturally sound, and backed by verifiable empirical data. We have built an operational, secure, and thoroughly tested three-layer system that is ready for the integration of our machine learning forecasting engine. We invite the committee to inspect our live running prototype and welcome your questions and guidance. Thank you.">
+      <div class="slide-header">
+        <span class="category-badge">Conclusion & Defense</span>
+        <h2 class="slide-title">Mid-Term Evaluation Summary & Live Demonstration</h2>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Summary of Mid-Term Accomplishments</h3>
+            <ul class="feature-list">
+              <li><strong>Empirical Rigor:</strong> Zero data fabrication; 17,544 real hourly observations from BDG2 transformed into 24 verified monthly periods totaling 11.48 GWh.</li>
+              <li><strong>Solid Architecture:</strong> Clean Three-Layer Monolith with clear boundaries (Bootstrap 5 + PHP PDO + MySQL InnoDB + Python Scikit-learn).</li>
+              <li><strong>High Quality Assurance:</strong> 66 automated tests passing with 100% success rate across data preprocessing, database schema, backend services, and REST APIs.</li>
+              <li><strong>Clear Remaining Path:</strong> Structured 14-week milestone schedule with machine learning forecasting scheduled for Weeks 9 to 12.</li>
+              <li><strong>Academic Feasibility:</strong> Turnkey local execution on standard university workstation software (XAMPP + Python).</li>
+            </ul>
+          </div>
+          <div class="card" style="text-align: center; justify-content: center; align-items: center;">
+            <span class="category-badge" style="margin-bottom: 16px;">Live Prototype Ready</span>
+            <h2 style="font-size: 2.2rem; font-weight: 800; color: var(--text-white); margin-bottom: 12px;">Thank You!</h2>
+            <p style="font-size: 1.2rem; color: var(--emerald); font-weight: 600; margin-bottom: 20px;">Questions & Academic Discussion</p>
+            <p style="font-size: 0.95rem; color: var(--text-muted); max-width: 450px; line-height: 1.6;">
+              The EnerVision system is running live locally on Apache and MySQL.<br><br>
+              We welcome the committee's questions, feedback, and guidance.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 14: APPENDIX FACT SHEET -->
+    <div class="slide" data-notes="This appendix slide provides a quick reference summary of all empirical parameters, dataset citations, and database metrics for answering specific committee questions during defense.">
+      <div class="slide-header">
+        <span class="category-badge">Appendix: Quick Reference</span>
+        <h2 class="slide-title">Defense Fact Sheet & System Parameters</h2>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="width: 100%;">
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <td style="width: 30%; font-weight: 700; color: var(--cyan);">Dataset Name & Citation</td>
+                <td>Building Data Genome Project 2 (BDG2), Miller et al., <em>Nature Scientific Data</em> (2020), NUS BUDS Lab</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--cyan);">Selected Building & Site</td>
+                <td><code>Hog_office_Betsy</code> (Commercial Office Building), Site: <code>Hog</code>, Timezone: <code>US/Central</code></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--cyan);">Gross Floor Area & Meter</td>
+                <td>23,175.3 m² (249,457 sqft), Primary Electricity Meter (kWh)</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--cyan);">Temporal Coverage</td>
+                <td>2 full calendar years: Jan 1, 2016 00:00 to Dec 31, 2017 23:00 (17,544 continuous hourly measurements)</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--cyan);">Total 2-Year Electricity</td>
+                <td>11,475,365.26 kWh across 24 monthly periods. Mean: 478,140 kWh/mo (July peak: 1.002 GWh)</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--cyan);">Database Engine & Schema</td>
+                <td>MySQL 8 / MariaDB 10.4.32 (InnoDB), tables: <code>users</code>, <code>energy_data</code>, <code>predictions</code>, <code>reports</code></td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--cyan);">Security & Preparedness</td>
+                <td>BCrypt password hashing, session tokens, native PDO server-side prepared statements (no emulation)</td>
+              </tr>
+              <tr>
+                <td style="font-weight: 700; color: var(--cyan);">Automated Test Verification</td>
+                <td>66 automated tests passing (33 PHP PDO service tests + 33 Python Pytest tests, 100% pass rate)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Control Bar -->
+  <div class="controls-bar">
+    <div class="control-info">
+      <span>EnerVision Presentation</span>
+      <span class="slide-counter" id="slideIndicator">01 / 14</span>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn" id="btnPrev" title="Previous Slide (Left Arrow)">◀ Previous</button>
+      <button class="btn" id="btnNext" title="Next Slide (Right Arrow or Space)">Next ▶</button>
+      <button class="btn" id="btnNotes" title="Toggle Speaker Notes (N key)">📝 Speaker Notes</button>
+      <button class="btn" id="btnFullscreen" title="Toggle Fullscreen (F key)">⛶ Fullscreen</button>
+    </div>
+  </div>
+
+  <!-- Speaker Notes Drawer -->
+  <div class="notes-drawer" id="notesDrawer">
+    <div class="notes-title">Presenter Speaking Script</div>
+    <div class="notes-text" id="notesContent">Loading speaker notes...</div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const slideIndicator = document.getElementById('slideIndicator');
+    const progressBar = document.getElementById('progressBar');
+    const notesDrawer = document.getElementById('notesDrawer');
+    const notesContent = document.getElementById('notesContent');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnNotes = document.getElementById('btnNotes');
+    const btnFullscreen = document.getElementById('btnFullscreen');
+
+    function updateSlide(newIndex) {
+      if (newIndex < 0 || newIndex >= totalSlides) return;
+
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'prev');
+        if (idx === newIndex) {
+          slide.classList.add('active');
+        } else if (idx < newIndex) {
+          slide.classList.add('prev');
+        }
+      });
+
+      currentSlide = newIndex;
+      slideIndicator.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+      progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      const activeSlide = slides[currentSlide];
+      const notes = activeSlide.getAttribute('data-notes') || 'No notes for this slide.';
+      notesContent.textContent = notes;
+    }
+
+    btnPrev.addEventListener('click', () => updateSlide(currentSlide - 1));
+    btnNext.addEventListener('click', () => updateSlide(currentSlide + 1));
+
+    btnNotes.addEventListener('click', () => {
+      notesDrawer.classList.toggle('open');
+    });
+
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.log(err));
+      } else {
+        document.exitFullscreen().catch(err => console.log(err));
+      }
+    });
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        updateSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        updateSlide(currentSlide - 1);
+      } else if (e.key === 'n' || e.key === 'N') {
+        notesDrawer.classList.toggle('open');
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(err => console.log(err));
+        } else {
+          document.exitFullscreen().catch(err => console.log(err));
+        }
+      } else if (e.key === 'Home') {
+        updateSlide(0);
+      } else if (e.key === 'End') {
+        updateSlide(totalSlides - 1);
+      }
+    });
+
+    // Initial Load
+    updateSlide(0);
+  </script>
+</body>
+</html>

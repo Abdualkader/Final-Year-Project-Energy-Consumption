@@ -77,6 +77,7 @@ CREATE TABLE `predictions` (
     `model_version` VARCHAR(50) NULL DEFAULT '1.0',
     `notes` TEXT NULL,
     `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `unique_pred_building_meter_year_month` (`building_id`, `meter_id`, `prediction_year`, `prediction_month`),
     INDEX `idx_pred_building_meter` (`building_id`, `meter_id`),
     INDEX `idx_pred_year_month` (`prediction_year`, `prediction_month`),
     INDEX `idx_pred_date` (`prediction_date`)

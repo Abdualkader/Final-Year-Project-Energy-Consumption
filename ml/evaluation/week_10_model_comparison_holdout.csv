@@ -1,0 +1,8 @@
+Model,MAE (kWh),RMSE (kWh),R² Score,MAPE (%),Mean Bias (kWh),Max Error (kWh),Sample Size
+"Random Forest (n=50, depth=2)",43800.89,63991.4,0.9353,13.05,-34967.81,179924.27,12
+Linear Regression (Harmonic),49534.19,66387.0,0.9304,12.02,-38602.87,159046.42,12
+"RidgeCV (Extended, alpha=1.0)",57553.07,66664.07,0.9298,16.72,-35605.68,132974.07,12
+Ridge Regression (alpha=1.0),59110.19,66351.21,0.9304,15.8,-38602.87,123649.63,12
+Seasonal Naive (t-12),59140.57,72046.71,0.918,13.15,-38602.87,155662.65,12
+Decision Tree (max_depth=2),68972.07,85904.49,0.8834,17.52,-38602.87,209369.42,12
+Historical Mean Baseline,233952.75,254529.47,-0.0235,67.59,-38602.87,413806.5,12

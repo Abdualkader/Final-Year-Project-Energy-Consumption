@@ -129,9 +129,10 @@ try {
 assertTest($fkViolationCaught, "7. Foreign key constraint correctly prevents orphan created_by in reports table");
 
 // Test 8: Predictions Table Schema & Basic Interaction
+$pdo->prepare("DELETE FROM predictions WHERE building_id = 'Hog_office_Betsy' AND meter_id = 'electricity' AND prediction_year = 2099 AND prediction_month = 1")->execute();
 $stmt = $pdo->prepare("
     INSERT INTO predictions (building_id, meter_id, prediction_date, prediction_month, prediction_year, predicted_consumption_kwh, model_name, notes)
-    VALUES ('Hog_office_Betsy', 'electricity', '2018-01-01', 1, 2018, 485000.00, 'Baseline-Test', 'Verification test prediction')
+    VALUES ('Hog_office_Betsy', 'electricity', '2099-01-01', 1, 2099, 485000.00, 'Baseline-Test', 'Verification test prediction')
 ");
 $stmt->execute();
 $predId = (int)$pdo->lastInsertId();

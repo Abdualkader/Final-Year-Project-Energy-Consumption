@@ -32,5 +32,5 @@ try {
     Response::error($e->getMessage(), ['validation' => $e->getMessage()], 422);
 } catch (Throwable $e) {
     error_log('[EnerVision API Error] ' . $e->getMessage());
-    Response::error('Failed to create energy record.', ['exception' => $e->getMessage()], 500);
+    Response::error('Failed to create energy record.', ['error_type' => 'InternalServerError'], 500);
 }

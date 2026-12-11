@@ -125,9 +125,11 @@
       });
     }
 
-    // Client form submission simulation (Authentication integration reserved for future week)
+    // Server-side Authentication Submission (Week 12 Integration)
     const form = document.getElementById('loginForm');
-    form.addEventListener('submit', (e) => {
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.checkValidity()) {
         e.stopPropagation();
@@ -135,11 +137,34 @@
         return;
       }
       
-      const email = document.getElementById('loginEmail').value;
-      EnerVisionApp.showAlert('loginAlert', `Signing in as <strong>${email}</strong>... Redirecting to dashboard.`, 'success', false);
-      setTimeout(() => {
-        window.location.href = 'dashboard.html';
-      }, 1000);
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      // Set loading state
+      const originalBtnText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Authenticating...';
+
+      try {
+        const resp = await AuthApi.login(email, password);
+        const user = resp.data;
+        sessionStorage.setItem('enervision_active_user', JSON.stringify(user));
+        
+        EnerVisionApp.showAlert(
+          'loginAlert',
+          `Welcome back, <strong>${user.name}</strong>! Redirecting to dashboard...`,
+          'success',
+          false
+        );
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 800);
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnText;
+        const msg = err.message || 'Invalid email address or password.';
+        EnerVisionApp.showAlert('loginAlert', msg, 'danger', false);
+      }
     });
   </script>
 </body>

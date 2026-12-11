@@ -101,5 +101,5 @@ try {
 
 } catch (Throwable $e) {
     error_log('[EnerVision API Error] ' . $e->getMessage());
-    Response::error('Failed to process energy data request.', ['exception' => $e->getMessage()], 500);
+    Response::error('Failed to process energy data request.', ['error_type' => 'InternalServerError'], 500);
 }

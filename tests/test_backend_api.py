@@ -6,10 +6,11 @@ to validate request routing, input parsing, JSON serialization, HTTP status code
 and CRUD workflow over the wire.
 """
 
+import os
 import pytest
 import requests
 
-BASE_URL = "http://localhost/enervision/backend/api"
+BASE_URL = os.environ.get("ENERVISION_API_BASE", "http://127.0.0.1:8000/backend/api")
 
 
 def test_api_energy_index_all():

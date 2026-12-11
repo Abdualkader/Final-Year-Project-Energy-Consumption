@@ -19,9 +19,21 @@ class AuthMiddleware
     {
         if (session_status() === PHP_SESSION_NONE) {
             if (!headers_sent()) {
+                $isHttps = (
+                    (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ||
+                    strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+                );
+
                 @ini_set('session.cookie_httponly', '1');
                 @ini_set('session.use_only_cookies', '1');
-                @ini_set('session.cookie_samesite', 'Lax');
+
+                if ($isHttps) {
+                    $sameSite = getenv('COOKIE_SAMESITE') ?: 'None';
+                    @ini_set('session.cookie_secure', '1');
+                    @ini_set('session.cookie_samesite', $sameSite);
+                } else {
+                    @ini_set('session.cookie_samesite', 'Lax');
+                }
             }
             @session_start();
         }

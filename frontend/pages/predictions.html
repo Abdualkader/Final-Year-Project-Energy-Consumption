@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="EnerVision — Machine Learning Prediction Module Placeholder and Architecture Specification">
+  <meta name="description" content="EnerVision — Machine Learning Energy Consumption Prediction and Forecasting">
   <title>Predictions — EnerVision</title>
   
   <!-- Bootstrap 5 CSS -->
@@ -49,7 +49,7 @@
         <a href="predictions.html" class="ev-nav-link active" aria-current="page">
           <i class="bi bi-graph-up-arrow"></i>
           <span>Predictions</span>
-          <span class="badge bg-warning text-dark ev-nav-badge">Week 11</span>
+          <span class="badge bg-success ev-nav-badge">Integrated</span>
         </a>
         <a href="reports.html" class="ev-nav-link">
           <i class="bi bi-file-earmark-bar-graph"></i>
@@ -58,20 +58,24 @@
         </a>
 
         <div class="ev-nav-section-title">System</div>
-        <a href="login.html" class="ev-nav-link">
-          <i class="bi bi-person-circle"></i>
-          <span>User Account</span>
+        <a href="#" class="ev-nav-link" data-bs-toggle="modal" data-bs-target="#settingsModal">
+          <i class="bi bi-gear"></i>
+          <span>Settings</span>
+        </a>
+        <a href="login.html" class="ev-nav-link" id="sidebarLogoutLink">
+          <i class="bi bi-box-arrow-right"></i>
+          <span>Logout</span>
         </a>
       </nav>
 
       <div class="ev-sidebar-footer">
-        <div class="ev-user-card">
-          <div class="ev-user-avatar" aria-hidden="true">EA</div>
+        <a href="#" class="ev-user-card text-decoration-none" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Click to view preferences">
+          <div class="ev-user-avatar" id="sidebarUserAvatar" aria-hidden="true">EA</div>
           <div class="overflow-hidden">
-            <div class="fw-semibold text-truncate small text-white">Energy Analyst</div>
-            <div class="text-truncate text-muted" style="font-size: 0.75rem;">analyst@enervision.local</div>
+            <div class="fw-semibold text-truncate small text-white" id="sidebarUserName">Energy Analyst</div>
+            <div class="text-truncate text-muted" id="sidebarUserEmail" style="font-size: 0.75rem;">analyst@enervision.local</div>
           </div>
-        </div>
+        </a>
       </div>
     </aside>
 
@@ -96,9 +100,39 @@
           <div id="evConnectionStatus" role="status" aria-live="polite">
             <span class="ev-badge ev-badge-secondary"><i class="bi bi-arrow-repeat spin"></i> Connecting...</span>
           </div>
-          <a href="dashboard.html" class="btn btn-sm btn-ev-outline d-inline-flex align-items-center gap-1">
+          <a href="dashboard.html" class="btn btn-sm btn-ev-outline d-none d-md-inline-flex align-items-center gap-1">
             <i class="bi bi-speedometer2"></i> Dashboard
           </a>
+          <!-- User / Account Area Dropdown -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-ev-primary dropdown-toggle d-inline-flex align-items-center gap-1" type="button" id="headerUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-person-circle"></i>
+              <span class="d-none d-sm-inline" id="headerUserLabel">Account</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="headerUserDropdown">
+              <li class="px-3 py-2 border-bottom">
+                <div class="fw-semibold small text-dark" id="dropdownUserName">Energy Analyst</div>
+                <div class="text-muted" id="dropdownUserEmail" style="font-size: 0.75rem;">analyst@enervision.local</div>
+                <span class="badge bg-light text-primary border mt-1" id="dropdownUserRole" style="font-size: 0.7rem;">Role: Analyst</span>
+              </li>
+              <li>
+                <a class="dropdown-item small" href="#" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                  <i class="bi bi-gear me-2 text-muted"></i> System Settings
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item small" href="login.html">
+                  <i class="bi bi-person-badge me-2 text-muted"></i> Switch Account
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item small text-danger" href="login.html" id="menuLogoutBtn">
+                  <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
       </header>
 
@@ -110,110 +144,226 @@
           <div class="d-flex justify-content-between align-items-md-center flex-column flex-md-row gap-2">
             <div>
               <h1 id="predHeading">Energy Consumption Forecasting</h1>
-              <p>Predictive analytics for commercial building energy management.</p>
+              <p>Generate future monthly electricity consumption estimates using the trained Harmonic Seasonal Linear Regression model.</p>
             </div>
             <div>
-              <span class="badge bg-warning text-dark px-3 py-2 fs-6">
-                <i class="bi bi-hourglass-split me-1"></i> Scheduled: Weeks 9–12
+              <span class="badge bg-primary px-3 py-2 fs-6">
+                <i class="bi bi-cpu-fill me-1"></i> Harmonic Model v2.0
               </span>
             </div>
           </div>
         </section>
 
-        <!-- Main State Notice Box -->
+        <!-- Dynamic Alert Container -->
+        <div id="predictionAlertContainer" aria-live="polite"></div>
+
+        <!-- 1. Prediction Generator Card -->
         <div class="ev-card mb-4">
-          <div class="ev-card-body p-4 text-center">
-            <div class="ev-state-icon info mx-auto mb-3" aria-hidden="true">
-              <i class="bi bi-cpu"></i>
-            </div>
-            <h2 class="fs-4 fw-bold text-dark mb-2">Machine Learning Pipeline in Development</h2>
-            <p class="text-muted max-w-600 mx-auto mb-4" style="max-width: 620px;">
-              In accordance with academic project scope guidelines, machine learning models are developed incrementally. Rather than fabricating mock prediction values, this interface presents the verified architectural roadmap for the Python ML module.
-            </p>
-            <div class="d-flex justify-content-center gap-2">
-              <a href="energy-data.html" class="btn btn-ev-outline">
-                <i class="bi bi-database me-1"></i> Inspect Training Data (Week 3)
-              </a>
-              <a href="dashboard.html" class="btn btn-ev-primary">
-                <i class="bi bi-speedometer2 me-1"></i> Return to Dashboard
-              </a>
-            </div>
-          </div>
-        </div>
-
-        <!-- 14-Week Roadmap Cards -->
-        <div class="row g-4 mb-4">
-          
-          <div class="col-12 col-md-4">
-            <div class="ev-card h-100 mb-0">
-              <div class="ev-card-header">
-                <h3 class="ev-card-title fs-6">
-                  <span class="badge bg-primary me-2">Week 9</span> Baseline Training
-                </h3>
-              </div>
-              <div class="ev-card-body small text-muted">
-                <p>Development of Scikit-learn Linear Regression training pipeline using chronological train/test splits (no data shuffling).</p>
-                <div class="p-2 bg-light rounded font-monospace small">ml/training/train_baseline.py</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-4">
-            <div class="ev-card h-100 mb-0">
-              <div class="ev-card-header">
-                <h3 class="ev-card-title fs-6">
-                  <span class="badge bg-primary me-2">Week 10</span> Model Evaluation
-                </h3>
-              </div>
-              <div class="ev-card-body small text-muted">
-                <p>Comprehensive error computation on authentic test splits: Mean Absolute Error (MAE), RMSE, and R² coefficient of determination.</p>
-                <div class="p-2 bg-light rounded font-monospace small">ml/evaluation/metrics.py</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-md-4">
-            <div class="ev-card h-100 mb-0">
-              <div class="ev-card-header">
-                <h3 class="ev-card-title fs-6">
-                  <span class="badge bg-warning text-dark me-2">Weeks 11–12</span> Subprocess Integration
-                </h3>
-              </div>
-              <div class="ev-card-body small text-muted">
-                <p>PHP backend subprocess bridge executing Python inference, persisting forecasted records into MySQL <code>predictions</code> table, and interactive UI charts.</p>
-                <div class="p-2 bg-light rounded font-monospace small">backend/services/PredictionService.php</div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Future Prediction Interface Structure Preview -->
-        <div class="ev-card mb-0">
           <div class="ev-card-header">
-            <h3 class="ev-card-title fs-6">
-              <i class="bi bi-eye text-muted me-2" aria-hidden="true"></i> Planned Interface Controls (Preview)
-            </h3>
-            <span class="badge bg-light text-muted border">Non-interactive mock layout</span>
+            <h2 class="ev-card-title fs-6">
+              <i class="bi bi-sliders text-primary me-2" aria-hidden="true"></i> Generate Future Electricity Forecast
+            </h2>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+              <i class="bi bi-check-circle me-1"></i> Python Engine Ready
+            </span>
           </div>
-          <div class="ev-card-body">
-            <div class="row g-3 opacity-50">
-              <div class="col-12 col-md-4">
-                <label class="form-label small fw-semibold">Target Building</label>
-                <input type="text" class="form-control" value="Hog_office_Betsy" disabled>
+          <div class="ev-card-body p-4">
+            <form id="predictionForm" novalidate>
+              <div class="row g-3">
+                <!-- Target Building (Fixed Academic Scope) -->
+                <div class="col-12 col-md-3">
+                  <label class="form-label small fw-semibold text-muted">Target Commercial Building</label>
+                  <input type="text" class="form-control bg-light" value="Hog_office_Betsy" readonly disabled>
+                  <div class="form-text text-muted" style="font-size: 0.75rem;">Selected non-residential building</div>
+                </div>
+
+                <!-- Target Start Year -->
+                <div class="col-12 col-sm-6 col-md-2">
+                  <label for="predStartYear" class="form-label small fw-semibold">Start Year</label>
+                  <input type="number" class="form-control" id="predStartYear" value="2018" min="2018" max="2025" required>
+                  <div class="form-text text-muted" style="font-size: 0.75rem;">Post-training baseline (2018+)</div>
+                </div>
+
+                <!-- Target Start Month -->
+                <div class="col-12 col-sm-6 col-md-2">
+                  <label for="predStartMonth" class="form-label small fw-semibold">Start Month</label>
+                  <select class="form-select" id="predStartMonth" required>
+                    <option value="1" selected>January (01)</option>
+                    <option value="2">February (02)</option>
+                    <option value="3">March (03)</option>
+                    <option value="4">April (04)</option>
+                    <option value="5">May (05)</option>
+                    <option value="6">June (06)</option>
+                    <option value="7">July (07)</option>
+                    <option value="8">August (08)</option>
+                    <option value="9">September (09)</option>
+                    <option value="10">October (10)</option>
+                    <option value="11">November (11)</option>
+                    <option value="12">December (12)</option>
+                  </select>
+                  <div class="form-text text-muted" style="font-size: 0.75rem;">Initial target month</div>
+                </div>
+
+                <!-- Forecast Horizon (Periods) -->
+                <div class="col-12 col-sm-6 col-md-3">
+                  <label for="predHorizon" class="form-label small fw-semibold">Forecast Horizon</label>
+                  <select class="form-select" id="predHorizon" required>
+                    <option value="1">1 Month (Single-Step Forward)</option>
+                    <option value="3">3 Months (Quarterly Q1/Q2/Q3/Q4)</option>
+                    <option value="6" selected>6 Months (Semi-Annual H1/H2)</option>
+                    <option value="12">12 Months (Full Annual Seasonal Cycle)</option>
+                  </select>
+                  <div class="form-text text-muted" id="predHorizonHelp" style="font-size: 0.75rem;">
+                    Semi-annual forecast (6 consecutive months forward).
+                  </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="col-12 col-sm-6 col-md-2 d-flex align-items-end">
+                  <button type="submit" class="btn btn-ev-primary w-100 py-2 d-flex align-items-center justify-content-center gap-2" id="btnGeneratePrediction">
+                    <i class="bi bi-play-circle-fill"></i>
+                    <span>Forecast</span>
+                  </button>
+                </div>
               </div>
-              <div class="col-12 col-md-4">
-                <label class="form-label small fw-semibold">Forecast Horizon</label>
-                <select class="form-select" disabled>
-                  <option>12 Months Forward (2018)</option>
-                </select>
+
+              <!-- Notes Input (Collapsible/Optional) -->
+              <div class="mt-3">
+                <label for="predNotes" class="form-label small fw-semibold text-muted">Optional Forecast Notes / Scenario Description</label>
+                <input type="text" class="form-control form-control-sm" id="predNotes" placeholder="e.g. FY2018 Commercial Facility Budget Projection">
               </div>
-              <div class="col-12 col-md-4">
-                <label class="form-label small fw-semibold">Algorithm</label>
-                <select class="form-select" disabled>
-                  <option>Scikit-learn Linear Regression (Baseline)</option>
-                </select>
+            </form>
+          </div>
+        </div>
+
+        <!-- 2. Active Forecast Results (Visible after generation) -->
+        <div id="activeForecastCard" class="ev-card mb-4 d-none">
+          <div class="ev-card-header d-flex justify-content-between align-items-center">
+            <h2 class="ev-card-title fs-6">
+              <i class="bi bi-graph-up text-primary me-2" aria-hidden="true"></i> Generated Forecast Summary
+            </h2>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary" id="activeForecastModelBadge">Harmonic Linear Regression</span>
+              <span class="badge bg-secondary" id="activeForecastHorizonBadge">6 Months Forward</span>
+            </div>
+          </div>
+          <div class="ev-card-body p-4">
+            <!-- Summary KPI Widgets -->
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-sm-6 col-lg-3">
+                <div class="p-3 bg-light rounded border">
+                  <span class="text-muted small d-block">Cumulative Forecast Load</span>
+                  <div class="fs-4 fw-bold text-primary font-monospace" id="activeForecastTotalKwh">—</div>
+                  <span class="text-muted small" style="font-size: 0.75rem;">Total projected kWh</span>
+                </div>
               </div>
+              <div class="col-12 col-sm-6 col-lg-3">
+                <div class="p-3 bg-light rounded border">
+                  <span class="text-muted small d-block">Monthly Average Load</span>
+                  <div class="fs-4 fw-bold text-dark font-monospace" id="activeForecastAvgKwh">—</div>
+                  <span class="text-muted small" style="font-size: 0.75rem;">Mean monthly consumption</span>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-lg-3">
+                <div class="p-3 bg-light rounded border">
+                  <span class="text-muted small d-block">Peak Load Month</span>
+                  <div class="fs-5 fw-bold text-warning-emphasis" id="activeForecastPeakMonth">—</div>
+                  <span class="text-muted small" style="font-size: 0.75rem;">Thermal summer peak demand</span>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6 col-lg-3">
+                <div class="p-3 bg-light rounded border">
+                  <span class="text-muted small d-block">Baseline Trough Month</span>
+                  <div class="fs-5 fw-bold text-secondary" id="activeForecastTroughMonth">—</div>
+                  <span class="text-muted small" style="font-size: 0.75rem;">Winter minimum load</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Breakdown Table -->
+            <div class="table-responsive">
+              <table class="table table-hover table-striped align-middle mb-0" id="activeForecastTable">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col" style="width: 50px;">#</th>
+                    <th scope="col">Target Date</th>
+                    <th scope="col">Period</th>
+                    <th scope="col" class="text-end">Predicted Consumption</th>
+                    <th scope="col">Constraint Status</th>
+                    <th scope="col">Model Details</th>
+                  </tr>
+                </thead>
+                <tbody id="activeForecastTableBody">
+                  <!-- Populated via predictions.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Interactive Visualization Chart -->
+        <div class="ev-card mb-4">
+          <div class="ev-card-header d-flex justify-content-between align-items-center">
+            <h2 class="ev-card-title fs-6">
+              <i class="bi bi-bezier2 text-primary me-2" aria-hidden="true"></i> Historical Baseline vs. ML Forecast Timeline
+            </h2>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-none d-sm-inline">
+                Solid: Measured (BDG2)
+              </span>
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle d-none d-sm-inline">
+                Dashed: ML Forecast
+              </span>
+            </div>
+          </div>
+          <div class="ev-card-body p-4">
+            <div style="height: 380px; position: relative;">
+              <canvas id="predictionComparisonChart"></canvas>
+            </div>
+            <div class="mt-3 text-muted small text-center">
+              <i class="bi bi-info-circle me-1"></i>
+              <strong>Notice:</strong> The dashed trajectory denotes empirical point forecasts calculated by Scikit-learn Linear Regression. Predictions are planning estimates and not guaranteed outcomes.
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Persistent Prediction History Table -->
+        <div class="ev-card mb-0">
+          <div class="ev-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h2 class="ev-card-title fs-6 d-inline-block me-2">
+                <i class="bi bi-clock-history text-muted me-2" aria-hidden="true"></i> Stored Prediction Records
+              </h2>
+              <span class="badge bg-light text-muted border" id="historyTotalBadge">Loading...</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <div class="input-group input-group-sm" style="width: 220px;">
+                <span class="input-group-text bg-light text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" id="historySearchInput" placeholder="Filter history...">
+              </div>
+              <button class="btn btn-sm btn-ev-outline" id="btnRefreshHistory" title="Refresh saved records from MySQL">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+          <div class="ev-card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover table-striped align-middle mb-0" id="predictionHistoryTable">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col" style="width: 70px;">ID</th>
+                    <th scope="col">Target Date</th>
+                    <th scope="col">Month / Year</th>
+                    <th scope="col" class="text-end">Forecast Load</th>
+                    <th scope="col">Model & Version</th>
+                    <th scope="col">Generated At</th>
+                    <th scope="col" class="text-end" style="width: 110px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="predictionHistoryTableBody">
+                  <!-- Populated dynamically via predictions.js -->
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -226,16 +376,109 @@
           <strong>EnerVision</strong> — Smart Web-Based Energy Consumption Prediction System &copy; 2026
         </div>
         <div class="text-muted small">
-          Scope Discipline: No Fabricated Predictions &bull; Scikit-learn Linear Models
+          Scope Discipline: No Fabricated Predictions &bull; Scikit-learn Linear Models &bull; Week 12 Integration
         </div>
       </footer>
 
     </div>
   </div>
 
+  <!-- Prediction Detail Inspection Modal -->
+  <div class="modal fade" id="predictionDetailModal" tabindex="-1" aria-labelledby="predictionDetailModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-6 fw-bold" id="predictionDetailModalLabel">
+            <i class="bi bi-info-circle-fill text-primary me-2"></i> Prediction Record Details & Accuracy Analysis
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4" id="predictionDetailModalBody">
+          <!-- Populated dynamically by predictions.js -->
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-sm btn-ev-outline" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable System Settings Modal -->
+  <div class="modal fade" id="settingsModal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-6 fw-bold" id="settingsModalLabel">
+            <i class="bi bi-gear-fill text-primary me-2"></i> System Settings & Preferences
+          </h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="settingsSaveFeedback" class="alert alert-success d-none py-2 px-3 small d-flex align-items-center mb-3">
+            <i class="bi bi-check-circle-fill me-2"></i> Preferences saved successfully!
+          </div>
+          <form id="settingsForm">
+            <!-- Target Building (Fixed Academic Scope) -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">Active Commercial Building</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light text-muted"><i class="bi bi-building"></i></span>
+                <input type="text" class="form-control bg-light" value="Hog_office_Betsy (Office)" readonly disabled>
+              </div>
+              <div class="form-text text-muted" style="font-size: 0.775rem;">
+                <i class="bi bi-shield-lock me-1"></i> Constrained to 1 building per academic project constraints.
+              </div>
+            </div>
+
+            <!-- Utility Meter -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">Utility Meter</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light text-muted"><i class="bi bi-speedometer"></i></span>
+                <input type="text" class="form-control bg-light" value="electricity (Primary Meter)" readonly disabled>
+              </div>
+            </div>
+
+            <!-- Energy Measurement Unit -->
+            <div class="mb-3">
+              <label for="settingEnergyUnit" class="form-label small fw-semibold">Display Consumption Unit</label>
+              <select id="settingEnergyUnit" class="form-select">
+                <option value="kwh">Kilowatt-Hours (kWh) — Standard</option>
+                <option value="mwh">Megawatt-Hours (MWh)</option>
+              </select>
+            </div>
+
+            <!-- Architecture Specifications -->
+            <div class="p-3 bg-light rounded border small">
+              <div class="fw-semibold text-dark mb-1 d-flex align-items-center gap-1">
+                <i class="bi bi-info-circle text-primary"></i> System Environment:
+              </div>
+              <div class="text-muted" style="font-size: 0.775rem;">
+                &bull; <strong>Architecture:</strong> Three-Layer Monolith<br>
+                &bull; <strong>Backend:</strong> PHP PDO (Native Prepared Statements)<br>
+                &bull; <strong>Database:</strong> MySQL 8.0+ / MariaDB (InnoDB)<br>
+                &bull; <strong>ML Module:</strong> Python 3 / Scikit-learn (Harmonic Model v2.0)
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-sm btn-ev-outline" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-sm btn-ev-primary" id="btnSaveSettings">
+            <i class="bi bi-save me-1"></i> Save Preferences
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js 4.4 UMD -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Reusable Client Scripts -->
   <script src="../js/api.js"></script>
   <script src="../js/app.js"></script>
+  <script src="../js/predictions.js"></script>
 </body>
 </html>

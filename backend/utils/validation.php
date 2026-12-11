@@ -231,7 +231,7 @@ class Validation
     public static function parseRequestInput(): array
     {
         $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
-        $raw = file_get_contents('php://input');
+        $raw = (php_sapi_name() !== 'cli') ? (file_get_contents('php://input') ?: '') : '';
 
         $input = [];
         if (str_contains($contentType, 'application/json') || (!empty($raw) && str_starts_with(trim($raw), '{'))) {

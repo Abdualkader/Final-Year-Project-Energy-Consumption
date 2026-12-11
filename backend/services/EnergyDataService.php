@@ -236,6 +236,245 @@ class EnergyDataService
     }
 
     /**
+     * Retrieve list of distinct calendar years with recorded data.
+     *
+     * @return array<int, int>
+     */
+    public function getAvailableYears(?string $buildingId = null, ?string $meterId = null): array
+    {
+        $sql = 'SELECT DISTINCT year FROM energy_data WHERE 1=1';
+        $params = [];
+
+        if ($buildingId !== null && trim($buildingId) !== '') {
+            $sql .= ' AND building_id = :building_id';
+            $params[':building_id'] = trim($buildingId);
+        }
+
+        if ($meterId !== null && trim($meterId) !== '') {
+            $sql .= ' AND meter_id = :meter_id';
+            $params[':meter_id'] = trim($meterId);
+        }
+
+        $sql .= ' ORDER BY year ASC';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * Compute comprehensive dashboard analytics including summary metrics,
+     * chronological timeline, seasonal comparison series, and record list.
+     *
+     * @param array<string, mixed> $filters
+     * @return array<string, mixed>
+     */
+    public function getDashboardAnalytics(array $filters = []): array
+    {
+        $buildingId = !empty($filters['building_id']) ? trim((string)$filters['building_id']) : DEFAULT_BUILDING_ID;
+        $meterId = !empty($filters['meter_id']) ? trim((string)$filters['meter_id']) : DEFAULT_METER_ID;
+        $year = isset($filters['year']) && $filters['year'] !== '' && $filters['year'] !== null ? (int)$filters['year'] : null;
+        $startDate = !empty($filters['start_date']) ? trim((string)$filters['start_date']) : null;
+        $endDate = !empty($filters['end_date']) ? trim((string)$filters['end_date']) : null;
+
+        // Base query for filtered records
+        $sql = 'SELECT * FROM energy_data WHERE building_id = :building_id AND meter_id = :meter_id';
+        $params = [
+            ':building_id' => $buildingId,
+            ':meter_id'    => $meterId,
+        ];
+
+        if ($year !== null) {
+            $sql .= ' AND year = :year';
+            $params[':year'] = $year;
+        }
+
+        if ($startDate !== null && $endDate !== null) {
+            $sql .= ' AND record_date >= :start_date AND record_date <= :end_date';
+            $params[':start_date'] = $startDate;
+            $params[':end_date']   = $endDate;
+        }
+
+        $sql .= ' ORDER BY record_date ASC, id ASC';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+        $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $totalRecords = count($records);
+        $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        $availableYears = $this->getAvailableYears($buildingId, $meterId);
+
+        if ($totalRecords === 0) {
+            return [
+                'summary' => [
+                    'total_records'          => 0,
+                    'total_consumption_kwh'  => 0.0,
+                    'avg_consumption_kwh'    => 0.0,
+                    'min_consumption_kwh'    => 0.0,
+                    'min_record'             => null,
+                    'max_consumption_kwh'    => 0.0,
+                    'max_record'             => null,
+                    'highest_peak_demand_kw' => 0.0,
+                    'earliest_date'          => null,
+                    'latest_date'            => null,
+                    'yoy_change_percentage'  => null,
+                    'building_id'            => $buildingId,
+                    'meter_id'               => $meterId,
+                    'year_filter'            => $year,
+                    'start_date'             => $startDate,
+                    'end_date'               => $endDate,
+                ],
+                'timeline'            => [],
+                'monthly_comparison'  => [
+                    'months'   => $monthNames,
+                    'years'    => $availableYears,
+                    'datasets' => [],
+                ],
+                'available_years'     => $availableYears,
+                'records'             => [],
+            ];
+        }
+
+        // Aggregate statistics from records
+        $totalKwh = 0.0;
+        $minKwh = PHP_FLOAT_MAX;
+        $maxKwh = -PHP_FLOAT_MAX;
+        $highestPeakDemand = 0.0;
+        $minRecord = null;
+        $maxRecord = null;
+        $timeline = [];
+
+        foreach ($records as $r) {
+            $val = (float)$r['consumption_kwh'];
+            $peak = isset($r['peak_demand_kwh']) && $r['peak_demand_kwh'] !== null ? (float)$r['peak_demand_kwh'] : 0.0;
+            $meanHourly = isset($r['mean_hourly_kwh']) && $r['mean_hourly_kwh'] !== null ? (float)$r['mean_hourly_kwh'] : null;
+            $monthNum = (int)$r['month'];
+            $yearNum = (int)$r['year'];
+            $monthLabel = ($monthNames[$monthNum - 1] ?? 'M' . $monthNum) . ' ' . $yearNum;
+
+            $totalKwh += $val;
+            if ($val < $minKwh) {
+                $minKwh = $val;
+                $minRecord = [
+                    'id'              => (int)$r['id'],
+                    'month'           => $monthNum,
+                    'year'            => $yearNum,
+                    'month_label'     => $monthLabel,
+                    'record_date'     => $r['record_date'],
+                    'consumption_kwh' => round($val, 2),
+                ];
+            }
+            if ($val > $maxKwh) {
+                $maxKwh = $val;
+                $maxRecord = [
+                    'id'              => (int)$r['id'],
+                    'month'           => $monthNum,
+                    'year'            => $yearNum,
+                    'month_label'     => $monthLabel,
+                    'record_date'     => $r['record_date'],
+                    'consumption_kwh' => round($val, 2),
+                ];
+            }
+            if ($peak > $highestPeakDemand) {
+                $highestPeakDemand = $peak;
+            }
+
+            $timeline[] = [
+                'id'              => (int)$r['id'],
+                'record_date'     => $r['record_date'],
+                'month'           => $monthNum,
+                'year'            => $yearNum,
+                'month_label'     => $monthLabel,
+                'consumption_kwh' => round($val, 2),
+                'mean_hourly_kwh' => $meanHourly !== null ? round($meanHourly, 3) : null,
+                'peak_demand_kwh' => round($peak, 2),
+            ];
+        }
+
+        $avgKwh = round($totalKwh / $totalRecords, 2);
+        $totalKwh = round($totalKwh, 2);
+        $minKwh = round($minKwh, 2);
+        $maxKwh = round($maxKwh, 2);
+        $highestPeakDemand = round($highestPeakDemand, 2);
+
+        // Calculate YoY change percentage
+        $yoyChange = null;
+
+        // Fetch annual totals for available years to compute change
+        $annualTotals = [];
+        $annualStmt = $this->pdo->prepare('
+            SELECT year, SUM(consumption_kwh) as annual_kwh
+            FROM energy_data
+            WHERE building_id = :building_id AND meter_id = :meter_id
+            GROUP BY year
+            ORDER BY year ASC
+        ');
+        $annualStmt->execute([':building_id' => $buildingId, ':meter_id' => $meterId]);
+        foreach ($annualStmt->fetchAll(PDO::FETCH_ASSOC) as $ann) {
+            $annualTotals[(int)$ann['year']] = (float)$ann['annual_kwh'];
+        }
+
+        if ($year !== null && isset($annualTotals[$year - 1]) && $annualTotals[$year - 1] > 0) {
+            $prev = $annualTotals[$year - 1];
+            $curr = $annualTotals[$year] ?? $totalKwh;
+            $yoyChange = round((($curr - $prev) / $prev) * 100, 2);
+        } elseif ($year === null && isset($annualTotals[2016], $annualTotals[2017]) && $annualTotals[2016] > 0) {
+            $yoyChange = round((($annualTotals[2017] - $annualTotals[2016]) / $annualTotals[2016]) * 100, 2);
+        }
+
+        // Build monthly comparison matrix (Jan-Dec for all available years)
+        $comparisonDatasets = [];
+        foreach ($availableYears as $y) {
+            $comparisonDatasets[(string)$y] = array_fill(0, 12, null);
+        }
+
+        // Fetch full 12-month records for all years for comparison chart
+        $matrixStmt = $this->pdo->prepare('
+            SELECT year, month, consumption_kwh
+            FROM energy_data
+            WHERE building_id = :building_id AND meter_id = :meter_id
+            ORDER BY year ASC, month ASC
+        ');
+        $matrixStmt->execute([':building_id' => $buildingId, ':meter_id' => $meterId]);
+        foreach ($matrixStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $yStr = (string)$row['year'];
+            $mIdx = (int)$row['month'] - 1;
+            if (isset($comparisonDatasets[$yStr])) {
+                $comparisonDatasets[$yStr][$mIdx] = round((float)$row['consumption_kwh'], 2);
+            }
+        }
+
+        return [
+            'summary' => [
+                'total_records'          => $totalRecords,
+                'total_consumption_kwh'  => $totalKwh,
+                'avg_consumption_kwh'    => $avgKwh,
+                'min_consumption_kwh'    => $minKwh,
+                'min_record'             => $minRecord,
+                'max_consumption_kwh'    => $maxKwh,
+                'max_record'             => $maxRecord,
+                'highest_peak_demand_kw' => $highestPeakDemand,
+                'earliest_date'          => $records[0]['record_date'],
+                'latest_date'            => $records[$totalRecords - 1]['record_date'],
+                'yoy_change_percentage'  => $yoyChange,
+                'building_id'            => $buildingId,
+                'meter_id'               => $meterId,
+                'year_filter'            => $year,
+                'start_date'             => $startDate,
+                'end_date'               => $endDate,
+            ],
+            'timeline'            => $timeline,
+            'monthly_comparison'  => [
+                'months'   => $monthNames,
+                'years'    => $availableYears,
+                'datasets' => $comparisonDatasets,
+            ],
+            'available_years'     => $availableYears,
+            'records'             => $records,
+        ];
+    }
+
+    /**
      * Create a new monthly energy consumption record.
      *
      * @param array<string, mixed> $data

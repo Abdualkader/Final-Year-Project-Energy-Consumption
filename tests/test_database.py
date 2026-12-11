@@ -153,11 +153,13 @@ def test_reports_foreign_key_integrity(db_conn):
 def test_predictions_table_read_write(db_conn):
     """Test 8: Verify predictions table can insert, select, and delete future forecast schema."""
     with db_conn.cursor() as cursor:
+        # Use year 2099 for isolated temporary schema verification to avoid colliding with active 2018 predictions
+        cursor.execute("DELETE FROM predictions WHERE prediction_year = 2099;")
         cursor.execute("""
             INSERT INTO predictions 
                 (building_id, meter_id, prediction_date, prediction_month, prediction_year, predicted_consumption_kwh, model_name, model_version, notes)
             VALUES 
-                ('Hog_office_Betsy', 'electricity', '2018-01-01', 1, 2018, 482500.50, 'RandomForestRegressor', 'v1.0.0-draft', 'Pytest test forecast');
+                ('Hog_office_Betsy', 'electricity', '2099-01-01', 1, 2099, 482500.50, 'RandomForestRegressor', 'v1.0.0-draft', 'Pytest test forecast');
         """)
         pred_id = db_conn.insert_id()
         db_conn.commit()

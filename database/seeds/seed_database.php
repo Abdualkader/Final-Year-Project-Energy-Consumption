@@ -9,12 +9,16 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__, 2) . '/backend/config/app.php';
+
 // Database configuration
-$host = getenv('DB_HOST') ?: '127.0.0.1';
-$port = (int)(getenv('DB_PORT') ?: 3306);
-$dbname = getenv('DB_NAME') ?: 'enervision';
-$user = getenv('DB_USER') ?: 'root';
-$pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$dbConfig = getDatabaseConfig();
+$host     = $dbConfig['host'];
+$port     = $dbConfig['port'];
+$dbname   = $dbConfig['database'];
+$user     = $dbConfig['username'];
+$pass     = $dbConfig['password'];
+$options  = $dbConfig['options'];
 
 $csvPath = dirname(__DIR__, 2) . '/data/processed/monthly_energy_consumption.csv';
 $sqlExportPath = __DIR__ . '/seed_data.sql';
@@ -26,11 +30,7 @@ echo "Connecting to MySQL at {$host}:{$port}, Database: {$dbname}...\n";
 
 try {
     $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8mb4";
-    $pdo = new PDO($dsn, $user, $pass, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    $pdo = new PDO($dsn, $user, $pass, $options);
     echo "Connection successful!\n\n";
 
     // 1. Seed Initial Users
@@ -158,30 +158,37 @@ try {
     echo "Imported {$importedCount} monthly energy records.\n";
     echo "Total 2-Year Energy: " . number_format($totalKwh, 2) . " kWh\n";
 
-    // 3. Seed Initial Baseline Report
+    // 3. Seed Initial Baseline Report (idempotent)
     echo "\n--- 3. Seeding Baseline Report Metadata ---\n";
-    $reportStmt = $pdo->prepare("
-        INSERT INTO reports (building_id, report_title, report_type, start_date, end_date, summary_text, created_by)
-        VALUES (:building_id, :report_title, :report_type, :start_date, :end_date, :summary_text, :created_by)
-    ");
-    
-    // Get admin ID
-    $adminId = (int)$pdo->query("SELECT id FROM users WHERE email='admin@enervision.local'")->fetchColumn();
+    $reportCount = (int)$pdo->query("SELECT COUNT(*) FROM reports WHERE building_id = 'Hog_office_Betsy' AND report_type = 'monthly_summary'")->fetchColumn();
+    if ($reportCount === 0) {
+        $reportStmt = $pdo->prepare("
+            INSERT INTO reports (building_id, report_title, report_type, start_date, end_date, summary_text, created_by)
+            VALUES (:building_id, :report_title, :report_type, :start_date, :end_date, :summary_text, :created_by)
+        ");
 
-    $reportStmt->execute([
-        'building_id' => 'Hog_office_Betsy',
-        'report_title' => '2016–2017 Baseline Electricity Consumption Report',
-        'report_type' => 'monthly_summary',
-        'start_date' => '2016-01-01',
-        'end_date' => '2017-12-31',
-        'summary_text' => 'Historical baseline electricity consumption audit for Hog_office_Betsy covering 24 continuous monthly cycles with a cumulative energy total of 11,475,365.26 kWh.',
-        'created_by' => $adminId
-    ]);
-    echo "Baseline report metadata seeded successfully.\n";
+        // Get admin ID
+        $adminId = (int)$pdo->query("SELECT id FROM users WHERE email='admin@enervision.local'")->fetchColumn();
 
-    // 4. Save SQL dump file
-    file_put_contents($sqlExportPath, implode("\n", $sqlStatements) . "\n");
-    echo "\nCompanion SQL dump saved to: {$sqlExportPath}\n";
+        $reportStmt->execute([
+            'building_id' => 'Hog_office_Betsy',
+            'report_title' => '2016–2017 Baseline Electricity Consumption Report',
+            'report_type' => 'monthly_summary',
+            'start_date' => '2016-01-01',
+            'end_date' => '2017-12-31',
+            'summary_text' => 'Historical baseline electricity consumption audit for Hog_office_Betsy covering 24 continuous monthly cycles with a cumulative energy total of 11,475,365.26 kWh.',
+            'created_by' => $adminId > 0 ? $adminId : null
+        ]);
+        echo "Baseline report metadata seeded successfully.\n";
+    } else {
+        echo "Baseline report metadata already exists. Skipping duplicate insert.\n";
+    }
+
+    // 4. Save SQL dump file if writable
+    if (is_writable(dirname($sqlExportPath))) {
+        @file_put_contents($sqlExportPath, implode("\n", $sqlStatements) . "\n");
+        echo "\nCompanion SQL dump saved to: {$sqlExportPath}\n";
+    }
 
     echo "\n[SUCCESS] Database seeding and data import completed without errors.\n";
 
